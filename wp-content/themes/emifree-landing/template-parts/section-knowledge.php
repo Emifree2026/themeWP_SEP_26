@@ -139,7 +139,86 @@ $emifree_knowledge_tabs = array(
 			// cross-links.
 			$emifree_featured_posts = emifree_get_all_blog_posts_merged( 'en', $emifree_blog_posts );
 			$emifree_featured_posts = array_slice( $emifree_featured_posts, 0, 2, true );
+
+			// HEPA editorial guide, rendered as a full-width featured
+			// card ABOVE the 2-col blog-post grid. It's not a blog_post
+			// (CPT) and not in the legacy emifree_blog_posts() array —
+			// it's a Knowledge subsection (/en/knowledge/hepa-filters-cnc-
+			// industrial-workshops/) — so the emifree_featured_blog_card()
+			// helper doesn't apply (that helper hardcodes /blog/{slug}/).
+			// Inlining here keeps the HEPA URL correct AND lets the card
+			// use a different visual treatment (red "Safety Guide" pill
+			// matching the red safety note on the article page itself)
+			// to signal it's editorial content, not a blog post.
+			$emifree_hepa_card = array(
+				'url'         => home_url( '/en/knowledge/hepa-filters-cnc-industrial-workshops/' ),
+				'hero_src'    => get_template_directory_uri() . '/assets/products/hepa/hepa-1.webp',
+				'hero_alt'    => 'HEPA filter close-up',
+				'title'       => 'HEPA Filters in CNC &amp; Industrial Workshops: Uses, Limits &amp; Safety',
+				'category'    => 'Safety Guide',
+				'category_tone' => 'red',  // red bg instead of the default amber used on blog cards
+				'date'        => 'October 14, 2026',
+				'read_time'   => '6 min read',
+				'excerpt'     => 'How HEPA filters control fine dust in CNC and industrial workshops — what they capture, what they don’t (gases, vapors, oil mist), and the combustible-dust safety rules you need to follow before installing one.',
+			);
 			?>
+
+			<?php /* HEPA featured card, full-width above the 2-col grid.
+			   2-col on `lg` and a horizontal card body (image left, text
+			   right) on `lg+`; on mobile it stacks vertically. The card
+			   is a direct link to the HEPA Knowledge subsection (not
+			   /blog/{slug}/, so emifree_featured_blog_card() can't be
+			   reused here). */ ?>
+			<a
+				href="<?php echo esc_url( $emifree_hepa_card['url'] ); ?>"
+				class="group block bg-white rounded-3xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 mb-8 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+				aria-label="<?php echo esc_attr( 'Read article: ' . wp_strip_all_tags( $emifree_hepa_card['title'] ) ); ?>"
+			>
+				<div class="grid grid-cols-1 lg:grid-cols-5">
+					<div class="lg:col-span-2 aspect-video lg:aspect-auto bg-gradient-to-br from-slate-100 to-blue-50 relative overflow-hidden">
+						<img
+							src="<?php echo esc_url( $emifree_hepa_card['hero_src'] ); ?>"
+							alt="<?php echo esc_attr( $emifree_hepa_card['hero_alt'] ); ?>"
+							class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+							loading="lazy"
+							decoding="async"
+							width="1280"
+							height="720"
+						>
+						<span class="absolute top-4 left-4 bg-red-600 text-white px-3 py-1 rounded-full text-sm font-semibold">
+							<?php echo esc_html( $emifree_hepa_card['category'] ); ?>
+						</span>
+					</div>
+					<div class="lg:col-span-3 p-6 lg:p-8 flex flex-col justify-center">
+						<div class="flex items-center gap-4 text-sm text-slate-500 mb-3">
+							<span class="inline-flex items-center gap-1">
+								<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+									<?php echo $emifree_knowledge_icons['calendar']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped, SVG markup, controlled. ?>
+								</svg>
+								<?php echo esc_html( $emifree_hepa_card['date'] ); ?>
+							</span>
+							<span class="inline-flex items-center gap-1">
+								<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+									<?php echo $emifree_knowledge_icons['clock']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped, SVG markup, controlled. ?>
+								</svg>
+								<?php echo esc_html( $emifree_hepa_card['read_time'] ); ?>
+							</span>
+						</div>
+						<h3 class="text-2xl lg:text-3xl font-bold text-zinc-900 mb-3 group-hover:text-blue-700 transition-colors">
+							<?php echo wp_kses_post( $emifree_hepa_card['title'] ); ?>
+						</h3>
+						<p class="text-slate-600 mb-4 text-base lg:text-lg">
+							<?php echo esc_html( $emifree_hepa_card['excerpt'] ); ?>
+						</p>
+						<span class="inline-flex items-center gap-1 text-blue-700 font-medium">
+							Read article
+							<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+								<?php echo $emifree_knowledge_icons['chevron-right']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped, SVG markup, controlled. ?>
+							</svg>
+						</span>
+					</div>
+				</div>
+			</a>
 
 			<div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
 				<?php foreach ( $emifree_featured_posts as $emifree_post ) : ?>

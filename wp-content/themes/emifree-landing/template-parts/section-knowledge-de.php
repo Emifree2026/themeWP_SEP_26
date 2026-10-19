@@ -172,7 +172,90 @@ $emifree_knowledge_tabs = array(
 			// only need to slice. Older posts remain reachable from the DE
 			// blog index (/de/blog/) and the per-tool cross-links.
 			$emifree_featured_posts = array_slice( $emifree_blog_posts, 0, 2, true );
+
+			// HEPA-Leitfaden als volle Featured-Karte ÜBER dem 2-Spalten-
+			// Blog-Grid. Die Seite ist kein blog_post (CPT) und steht
+			// nicht im Legacy-Array emifree_blog_posts() — sie ist eine
+			// Knowledge-Unterseite (/de/wissen/hepa-filter-cnc-industrielle-
+			// werkstaetten/), also kann emifree_featured_blog_card() nicht
+			// wiederverwendet werden (jener Helper hardkodiert
+			// /de/blog/{slug}/). Inline hier, damit die HEPA-URL stimmt
+			// UND die Karte eine andere visuelle Behandlung bekommen kann
+			// (rotes "Sicherheits-Leitfaden"-Pille, passend zum roten
+			// Sicherheitshinweis auf der Artikelseite), um zu signalisieren:
+			// Editorial-Inhalt, kein Blog-Post.
+			//
+			// ÜBERSETZUNGSHINWEIS: Die DE-Strings unten sind auto-übersetzt
+			// (Stand 2026-10-19) und müssen vor der öffentlichen
+			// Veröffentlichung redaktionell gegengelesen werden.
+			$emifree_hepa_card = array(
+				'url'         => home_url( '/de/wissen/hepa-filter-cnc-industrielle-werkstaetten/' ),
+				'hero_src'    => get_template_directory_uri() . '/assets/products/hepa/hepa-1.webp',
+				'hero_alt'    => 'HEPA-Filter Nahaufnahme',
+				'title'       => 'HEPA-Filter in CNC- &amp; Industriewerkstätten: Einsatz, Grenzen &amp; Sicherheit',
+				'category'    => 'Sicherheits-Leitfaden',
+				'date'        => '14. Oktober 2026',
+				'read_time'   => '6 Min. Lesezeit',
+				'excerpt'     => 'Wie HEPA-Filter Feinstaub in CNC- und Industriewerkstätten reduzieren — was sie zurückhalten, was nicht (Gase, Dämpfe, Ölnebel), und welche Sicherheitsregeln für brennbaren Staub vor dem Einbau zu beachten sind.',
+			);
 			?>
+
+			<?php /* HEPA-Featured-Karte, volle Breite über dem 2-Spalten-Grid.
+			   2 Spalten auf `lg` und ein horizontaler Karten-Body (Bild
+			   links, Text rechts) auf `lg+`; auf Mobile stapelt es vertikal.
+			   Die Karte ist ein Direktlink zur HEPA-Knowledge-Unterseite
+			   (nicht /de/blog/{slug}/, daher kann emifree_featured_blog_card()
+			   hier nicht wiederverwendet werden). */ ?>
+			<a
+				href="<?php echo esc_url( $emifree_hepa_card['url'] ); ?>"
+				class="group block bg-white rounded-3xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 mb-8 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+				aria-label="<?php echo esc_attr( 'Artikel lesen: ' . wp_strip_all_tags( $emifree_hepa_card['title'] ) ); ?>"
+			>
+				<div class="grid grid-cols-1 lg:grid-cols-5">
+					<div class="lg:col-span-2 aspect-video lg:aspect-auto bg-gradient-to-br from-slate-100 to-blue-50 relative overflow-hidden">
+						<img
+							src="<?php echo esc_url( $emifree_hepa_card['hero_src'] ); ?>"
+							alt="<?php echo esc_attr( $emifree_hepa_card['hero_alt'] ); ?>"
+							class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+							loading="lazy"
+							decoding="async"
+							width="1280"
+							height="720"
+						>
+						<span class="absolute top-4 left-4 bg-red-600 text-white px-3 py-1 rounded-full text-sm font-semibold">
+							<?php echo esc_html( $emifree_hepa_card['category'] ); ?>
+						</span>
+					</div>
+					<div class="lg:col-span-3 p-6 lg:p-8 flex flex-col justify-center">
+						<div class="flex items-center gap-4 text-sm text-slate-500 mb-3">
+							<span class="inline-flex items-center gap-1">
+								<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+									<?php echo $emifree_knowledge_icons['calendar']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+								</svg>
+								<?php echo esc_html( $emifree_hepa_card['date'] ); ?>
+							</span>
+							<span class="inline-flex items-center gap-1">
+								<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+									<?php echo $emifree_knowledge_icons['clock']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+								</svg>
+								<?php echo esc_html( $emifree_hepa_card['read_time'] ); ?>
+							</span>
+						</div>
+						<h3 class="text-2xl lg:text-3xl font-bold text-zinc-900 mb-3 group-hover:text-blue-700 transition-colors">
+							<?php echo wp_kses_post( $emifree_hepa_card['title'] ); ?>
+						</h3>
+						<p class="text-slate-600 mb-4 text-base lg:text-lg">
+							<?php echo esc_html( $emifree_hepa_card['excerpt'] ); ?>
+						</p>
+						<span class="inline-flex items-center gap-1 text-blue-700 font-medium">
+							Artikel lesen
+							<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+								<?php echo $emifree_knowledge_icons['chevron-right']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+							</svg>
+						</span>
+					</div>
+				</div>
+			</a>
 
 			<div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
 				<?php
