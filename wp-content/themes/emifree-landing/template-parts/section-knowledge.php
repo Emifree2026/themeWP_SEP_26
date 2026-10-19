@@ -5,9 +5,12 @@
  * Mirrors src/components/Knowledge.jsx from the React app post-cleanup
  * (no FAQ, no Latest Articles grid).
  *
- *  - Industry Insights: 2 FeaturedBlogCards (rendered via the shared
- *    emifree_featured_blog_card() helper in inc/blog-cards.php) + a
- *    "View All Articles" link to /blog/.
+ *  - Industry Insights: a single featured card (the HEPA editorial
+ *    guide, inlined since it lives at a Knowledge subsection URL
+ *    rather than /blog/{slug}/) + a "View All Articles" link to
+ *    /blog/. The 2 FeaturedBlogCards that previously sat above the
+ *    HEPA card were removed in 1.6.10 so the HEPA article is the
+ *    sole featured entry before the archive link.
  *  - About Us: "Our Story" 2-column grid + stats, "Our Mission" 4 value
  *    cards, and a "Trusted by Industry Leaders" client-name strip.
  *  - Downloads: 4 catalog cards linking to /assets/catalog/<file>.pdf.
@@ -18,18 +21,13 @@
  *
  * Tab switching is handled by assets/js/sections/knowledge.js,
  * enqueued in functions.php when this section template is loaded.
- *
- * Card links (/blog/{slug}/) and the Contact CTA (/#contact) 404 in this
- * commit, known-limited, fixed in Pieces 15 + 16 + 9 respectively.
  */
 
 require_once get_template_directory() . '/inc/i18n.php';
 emifree_require_section_data( 'knowledge' );
-emifree_require_section_data( 'blog-cards' );
 emifree_enqueue_section_script( 'knowledge' );
 
 $emifree_knowledge_icons   = emifree_knowledge_icons();
-$emifree_blog_posts        = emifree_blog_posts();
 $emifree_catalog_pdfs      = emifree_catalog_pdfs();
 
 // Tab config: key => [label, icon-key, href]. Drives the tab list;
@@ -129,25 +127,24 @@ $emifree_knowledge_tabs = array(
 			</h3>
 
 			<?php
-			// Show only the 2 most-recent EN posts in the Featured Articles
-			// panel on the landing page. The merged feed pulls from both
-			// the legacy emifree_blog_posts() PHP-array AND any published
-			// blog_post CPT entries tagged emifree_language=en, sorted
-			// DESC by date so newly-published CPT posts surface here
-			// automatically (no template edit needed). Older posts remain
-			// reachable from the blog index (/blog/) and the per-tool
-			// cross-links.
-			$emifree_featured_posts = emifree_get_all_blog_posts_merged( 'en', $emifree_blog_posts );
-			$emifree_featured_posts = array_slice( $emifree_featured_posts, 0, 2, true );
-
-			// HEPA editorial guide, rendered as a full-width featured
-			// card ABOVE the 2-col blog-post grid. It's not a blog_post
-			// (CPT) and not in the legacy emifree_blog_posts() array —
-			// it's a Knowledge subsection (/en/knowledge/hepa-filters-cnc-
-			// industrial-workshops/) — so the emifree_featured_blog_card()
-			// helper doesn't apply (that helper hardcodes /blog/{slug}/).
-			// Inlining here keeps the HEPA URL correct AND lets the card
-			// use a different visual treatment (red "Safety Guide" pill
+			// HEPA editorial guide, rendered as the sole featured
+			// card in the Featured Articles panel (per 1.6.10). The
+			// panel used to also show the 2 most-recent EN blog posts
+			// in a 2-col grid; that grid was removed in 1.6.10 so the
+			// HEPA article is the only featured entry before the
+			// "View All Articles" button. The merged feed is no longer
+			// computed here, but emifree_blog_posts() and the merged
+			// feed are still loaded above (line ~32) for the Insights
+			// tab's "View All Articles" link and the breadcrumbs.
+			//
+			// The HEPA page is a Knowledge subsection
+			// (/en/knowledge/hepa-filters-cnc-industrial-workshops/),
+			// not a blog_post (CPT) and not in the legacy
+			// emifree_blog_posts() array, so the
+			// emifree_featured_blog_card() helper doesn't apply
+			// (that helper hardcodes /blog/{slug}/). Inlining here
+			// keeps the HEPA URL correct AND lets the card use a
+			// different visual treatment (red "Safety Guide" pill
 			// matching the red safety note on the article page itself)
 			// to signal it's editorial content, not a blog post.
 			$emifree_hepa_card = array(
@@ -156,17 +153,21 @@ $emifree_knowledge_tabs = array(
 				'hero_alt'    => 'HEPA filter close-up',
 				'title'       => 'HEPA Filters in CNC &amp; Industrial Workshops: Uses, Limits &amp; Safety',
 				'category'    => 'Safety Guide',
-				'category_tone' => 'red',  // red bg instead of the default amber used on blog cards
 				'date'        => 'October 14, 2026',
 				'read_time'   => '6 min read',
 				'excerpt'     => 'How HEPA filters control fine dust in CNC and industrial workshops — what they capture, what they don’t (gases, vapors, oil mist), and the combustible-dust safety rules you need to follow before installing one.',
 			);
 			?>
 
-			<?php /* HEPA featured card, full-width above the 2-col grid.
-			   2-col on `lg` and a horizontal card body (image left, text
-			   right) on `lg+`; on mobile it stacks vertically. The card
-			   is a direct link to the HEPA Knowledge subsection (not
+			<?php /* HEPA featured card, full-width, sits between the
+			   "Featured Articles" heading above and the centered
+			   "View All Articles" button below. It's the only entry
+			   in the panel (1.6.10: the previous 2-col blog-post grid
+			   was removed so the HEPA article is the sole featured
+			   item before the link to the full archive). 5/12 column
+			   split on lg+ gives a horizontal card body (image left,
+			   text right); on mobile it stacks vertically. The card is
+			   a direct link to the HEPA Knowledge subsection (not
 			   /blog/{slug}/, so emifree_featured_blog_card() can't be
 			   reused here). */ ?>
 			<a
@@ -219,12 +220,6 @@ $emifree_knowledge_tabs = array(
 					</div>
 				</div>
 			</a>
-
-			<div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-				<?php foreach ( $emifree_featured_posts as $emifree_post ) : ?>
-					<?php emifree_featured_blog_card( $emifree_post ); ?>
-				<?php endforeach; ?>
-			</div>
 
 			<div class="text-center">
 				<a

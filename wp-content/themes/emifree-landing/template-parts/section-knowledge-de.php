@@ -3,17 +3,20 @@
  * Knowledge section, German.
  *
  * Hard-coded translation of section-knowledge.php. Three tabs
- * (Brancheneinblicke / Über uns / Downloads) with two featured
- * blog articles, a "Über uns" panel, and a catalog download grid.
+ * (Brancheneinblicke / Über uns / Downloads) with a single featured
+ * HEPA editorial card, a "Über uns" panel, and a catalog download
+ * grid.
  *
  * Tab switching is handled by assets/js/sections/knowledge.js.
  * The JS is language-agnostic.
  *
- * Featured cards are pulled from the DE merged feed
- * (emifree_blog_posts_de() PHP-array + DE blog_post CPT entries)
- * and sliced to the 2 most-recent posts. This mirrors the EN
- * section-knowledge.php behavior so both languages auto-update when
- * a new post is added in either format.
+ *  - Brancheneinblicke: a single featured card (the HEPA editorial
+ *    guide, inlined since it lives at a Knowledge subsection URL
+ *    rather than /de/blog/{slug}/) + an "Alle Artikel anzeigen"
+ *    link to /de/blog/. The 2-Spalten-Blog-Grid, das früher über
+ *    der HEPA-Karte saß, wurde in 1.6.10 entfernt, damit der
+ *    HEPA-Artikel der einzige Featured-Eintrag vor dem
+ *    Archiv-Link ist (spiegelt das EN-Verhalten).
  */
 emifree_require_section_data( 'knowledge' );
 emifree_enqueue_section_script( 'knowledge' );
@@ -36,13 +39,6 @@ $emifree_knowledge_icons = array(
 	'calendar'       => '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line>',
 	'clock'          => '<circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline>',
 );
-
-// Pull DE blog posts from the merged feed (legacy PHP-array + DE CPT
-// entries). Replaces the previous hardcoded in-line array of the two
-// oldest posts, the landing-page featured cards now auto-update when
-// a new DE post is added in either format. See inc/knowledge.php for
-// the merged-feed implementation.
-$emifree_blog_posts = emifree_get_all_blog_posts_merged( 'de', emifree_blog_posts_de() );
 
 // German catalog PDFs, same shape as English, with German catalog entries.
 $emifree_catalog_uri = get_template_directory_uri() . '/assets/catalog/';
@@ -166,17 +162,16 @@ $emifree_knowledge_tabs = array(
 			</h3>
 
 			<?php
-			// Show only the 2 most-recent DE posts in the Featured Articles
-			// panel. $emifree_blog_posts here is the DE merged feed (sorted
-			// DESC by date inside emifree_get_all_blog_posts_merged), so we
-			// only need to slice. Older posts remain reachable from the DE
-			// blog index (/de/blog/) and the per-tool cross-links.
-			$emifree_featured_posts = array_slice( $emifree_blog_posts, 0, 2, true );
-
-			// HEPA-Leitfaden als volle Featured-Karte ÜBER dem 2-Spalten-
-			// Blog-Grid. Die Seite ist kein blog_post (CPT) und steht
-			// nicht im Legacy-Array emifree_blog_posts() — sie ist eine
-			// Knowledge-Unterseite (/de/wissen/hepa-filter-cnc-industrielle-
+			// HEPA-Leitfaden als Featured-Karte zwischen der
+			// "Empfohlene Artikel"-Überschrift oben und dem
+			// "Alle Artikel anzeigen"-Button unten. Sie ist der
+			// einzige Eintrag in dem Panel (1.6.10: das vorherige
+			// 2-Spalten-Blog-Grid wurde entfernt, damit der
+			// HEPA-Artikel der alleinige Featured-Eintrag ist,
+			// spiegelt das EN-Verhalten).
+			// Die Seite ist kein blog_post (CPT) und steht nicht im
+			// Legacy-Array emifree_blog_posts() — sie ist eine Knowledge-
+			// Unterseite (/de/wissen/hepa-filter-cnc-industrielle-
 			// werkstaetten/), also kann emifree_featured_blog_card() nicht
 			// wiederverwendet werden (jener Helper hardkodiert
 			// /de/blog/{slug}/). Inline hier, damit die HEPA-URL stimmt
@@ -200,12 +195,18 @@ $emifree_knowledge_tabs = array(
 			);
 			?>
 
-			<?php /* HEPA-Featured-Karte, volle Breite über dem 2-Spalten-Grid.
-			   2 Spalten auf `lg` und ein horizontaler Karten-Body (Bild
-			   links, Text rechts) auf `lg+`; auf Mobile stapelt es vertikal.
-			   Die Karte ist ein Direktlink zur HEPA-Knowledge-Unterseite
-			   (nicht /de/blog/{slug}/, daher kann emifree_featured_blog_card()
-			   hier nicht wiederverwendet werden). */ ?>
+			<?php /* HEPA-Featured-Karte, volle Breite, sitzt zwischen der
+			   "Empfohlene Artikel"-Überschrift oben und dem zentrierten
+			   "Alle Artikel anzeigen"-Button unten. 5/12-Spalten-Split
+			   auf lg+ gibt einen horizontalen Karten-Body (Bild links,
+			   Text rechts); auf Mobile stapelt es vertikal. Die Karte
+			   ist ein Direktlink zur HEPA-Knowledge-Unterseite (nicht
+			   /de/blog/{slug}/, daher kann emifree_featured_blog_card()
+			   hier nicht wiederverwendet werden). Sie ist der einzige
+			   Eintrag in dem Panel (1.6.10: das vorherige
+			   2-Spalten-Blog-Grid wurde entfernt, damit der HEPA-Artikel
+			   der alleinige Featured-Eintrag ist, spiegelt das
+			   EN-Verhalten). */ ?>
 			<a
 				href="<?php echo esc_url( $emifree_hepa_card['url'] ); ?>"
 				class="group block bg-white rounded-3xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 mb-8 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
@@ -256,78 +257,6 @@ $emifree_knowledge_tabs = array(
 					</div>
 				</div>
 			</a>
-
-			<div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-				<?php
-				// Inline German FeaturedBlogCard (mirrors inc/blog-cards.php
-				// emifree_featured_blog_card() but with German hardcoded
-				// strings for the "Read article" link). Reads from the
-				// normalized shape emitted by emifree_get_all_blog_posts_merged():
-				//   hero_image_url is already a full URL (works for both
-				//   legacy {template}/assets/images/blog/ filenames and
-				//   CPT featured-image attachments from the Media Library).
-				foreach ( $emifree_featured_posts as $emifree_post ) :
-					// Point to /de/blog/{slug}/, the German blog shim.
-					// home_url() preserves the WP install subpath on subpath
-					// installs (e.g. /wordpress/de/blog/...). A bare
-					// '/de/blog/...' would drop the subpath on click and 404.
-					$emifree_permalink = home_url( '/de/blog/' . $emifree_post['slug'] . '/' );
-					$emifree_hero_src  = isset( $emifree_post['hero_image_url'] ) ? (string) $emifree_post['hero_image_url'] : '';
-					$emifree_hero_alt  = $emifree_post['title'];
-					?>
-					<a
-						href="<?php echo esc_url( $emifree_permalink ); ?>"
-						class="group block bg-white rounded-3xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
-					>
-						<div class="aspect-video bg-gradient-to-br from-blue-100 to-cyan-100 relative overflow-hidden">
-							<img
-								src="<?php echo esc_url( $emifree_hero_src ); ?>"
-								alt="<?php echo esc_attr( $emifree_hero_alt ); ?>"
-								class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-								loading="lazy"
-								decoding="async"
-								width="1280"
-								height="720"
-							>
-							<span class="absolute top-4 left-4 bg-amber-500 text-zinc-900 px-3 py-1 rounded-full text-sm font-semibold">
-								<?php echo esc_html( $emifree_post['category'] ); ?>
-							</span>
-						</div>
-
-						<div class="p-6">
-							<div class="flex items-center gap-4 text-sm text-slate-500 mb-3">
-								<span class="inline-flex items-center gap-1">
-									<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
-										<?php echo $emifree_knowledge_icons['calendar']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-									</svg>
-									<?php echo esc_html( $emifree_post['formatted_date'] ); ?>
-								</span>
-								<span class="inline-flex items-center gap-1">
-									<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
-										<?php echo $emifree_knowledge_icons['clock']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-									</svg>
-									<?php echo esc_html( $emifree_post['read_time'] ); ?>
-								</span>
-							</div>
-
-							<h3 class="text-xl font-bold text-zinc-900 mb-3 group-hover:text-blue-700 transition-colors">
-								<?php echo esc_html( $emifree_post['title'] ); ?>
-							</h3>
-
-							<p class="text-slate-600 mb-4">
-								<?php echo esc_html( $emifree_post['excerpt'] ); ?>
-							</p>
-
-							<span class="inline-flex items-center gap-1 text-blue-700 font-medium">
-								Artikel lesen
-								<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
-									<?php echo $emifree_knowledge_icons['chevron-right']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-								</svg>
-							</span>
-						</div>
-					</a>
-				<?php endforeach; ?>
-			</div>
 
 			<div class="text-center">
 				<a
