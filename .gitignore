@@ -79,3 +79,17 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 package-lock.json
+
+# ─── Elementor rebuild dev artifacts ─────────────────────────────
+# Diagnostic output written by the mu-plugins that drive the post-72
+# Elementor rebuild (emifree-rebuild-72-css.php and friends). Local
+# scratch only — the authored tree lives in the database, not here.
+/wp-content/emifree-*.json
+/wp-content/emifree-*.html
+/wp-content/emifree-*.txt
+/wp-content/emifree-*.md
+/wp-content/novamira-sandbox/
+/.well-known/
+
+# Backup copies written by the deploy tooling next to the original.
+*.previous-*.png
