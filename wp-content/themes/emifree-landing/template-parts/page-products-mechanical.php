@@ -471,11 +471,11 @@ $emifree_contact_url       = home_url( '/en/?quote=mechanical#contact' );
 		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 			<h2 class="text-2xl font-bold text-zinc-900 mb-6">Other product lines</h2>
 			<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-				<a href="<?php echo esc_url( home_url( '/products/electrostatic/' ) ); ?>" class="block p-5 rounded-xl border border-slate-200 bg-white hover:border-blue-200 hover:bg-blue-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">
+				<a href="<?php echo esc_url( home_url( '/en/products/electrostatic/' ) ); ?>" class="block p-5 rounded-xl border border-slate-200 bg-white hover:border-blue-200 hover:bg-blue-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">
 					<p class="font-semibold text-zinc-900 mb-1">Electrostatic Filtration</p>
 					<p class="text-sm text-slate-600">Sub-micron particle capture for smoke, fine mist, and industrial odor control.</p>
 				</a>
-				<a href="<?php echo esc_url( home_url( '/products/dust/' ) ); ?>" class="block p-5 rounded-xl border border-slate-200 bg-white hover:border-blue-200 hover:bg-blue-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">
+				<a href="<?php echo esc_url( home_url( '/en/products/dust/' ) ); ?>" class="block p-5 rounded-xl border border-slate-200 bg-white hover:border-blue-200 hover:bg-blue-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">
 					<p class="font-semibold text-zinc-900 mb-1">Dust Filtration</p>
 					<p class="text-sm text-slate-600">Cartridge and baghouse solutions for woodworking, metal grinding, and bulk material handling.</p>
 				</a>

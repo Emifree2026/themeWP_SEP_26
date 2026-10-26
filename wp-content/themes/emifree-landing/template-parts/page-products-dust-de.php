@@ -50,7 +50,7 @@ $emifree_contact_url = home_url( '/de/?quote=entstaubung#contact' );
 					<li aria-hidden="true">/</li>
 					<li><a href="<?php echo esc_url( home_url( '/de/#products' ) ); ?>" class="hover:text-blue-700">Produkte</a></li>
 					<li aria-hidden="true">/</li>
-					<li><a href="<?php echo esc_url( home_url( '/produkte/entstaubung/' ) ); ?>" class="hover:text-blue-700">Staub</a></li>
+					<li><a href="<?php echo esc_url( home_url( '/de/produkte/entstaubung/' ) ); ?>" class="hover:text-blue-700">Staub</a></li>
 				</ol>
 			</nav>
 

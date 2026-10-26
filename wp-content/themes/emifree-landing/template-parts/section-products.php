@@ -29,7 +29,7 @@ $emifree_cards    = array(
 	),
 	'electrostatic' => array(
 		'title'      => 'Electrostatic Filtration',
-		'url'        => home_url( '/products/electrostatic/' ),
+		'url'        => home_url( '/en/products/electrostatic/' ),
 		'image'      => 'fotoe2.webp',
 		'aria_label' => 'Electrostatic Filtration — view category',
 	),

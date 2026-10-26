@@ -312,11 +312,11 @@ $emifree_contact_url       = home_url( '/de/?quote=elektrostatische-filtration#c
 		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 			<h2 class="text-2xl font-bold text-zinc-900 mb-6">Weitere Produktlinien</h2>
 			<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-				<a href="<?php echo esc_url( home_url( '/produkte/mechanische-filtration/' ) ); ?>" class="block p-5 rounded-xl border border-slate-200 bg-white hover:border-blue-200 hover:bg-blue-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">
+				<a href="<?php echo esc_url( home_url( '/de/produkte/mechanische-filtration/' ) ); ?>" class="block p-5 rounded-xl border border-slate-200 bg-white hover:border-blue-200 hover:bg-blue-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">
 					<p class="font-semibold text-zinc-900 mb-1">Mechanische Filtration</p>
 					<p class="text-sm text-slate-600">Selbstreinigende Zentrifugalfiltration für Ölnebel und Kühlschmierstoffdämpfe an CNC-Bearbeitungsmaschinen.</p>
 				</a>
-				<a href="<?php echo esc_url( home_url( '/produkte/entstaubung/' ) ); ?>" class="block p-5 rounded-xl border border-slate-200 bg-white hover:border-blue-200 hover:bg-blue-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">
+				<a href="<?php echo esc_url( home_url( '/de/produkte/entstaubung/' ) ); ?>" class="block p-5 rounded-xl border border-slate-200 bg-white hover:border-blue-200 hover:bg-blue-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">
 					<p class="font-semibold text-zinc-900 mb-1">Entstaubung</p>
 					<p class="text-sm text-slate-600">Patronen- und Schlauchfilterlösungen für Holzbearbeitung, Metallschliff und Schüttguthandling.</p>
 				</a>
