@@ -22,8 +22,17 @@ get_header();
  *
  * So an Elementor-built page skips the chrome entirely and renders only
  * the document. Every other page is untouched.
+ *
+ * The `elementor/loaded` check is the guard that keeps the theme usable on
+ * a WordPress install where Elementor is not installed. The `_elementor_edit_mode`
+ * meta can survive an Elementor uninstall (or arrive with an imported page),
+ * and without this check such a page would render its empty post_content
+ * inside a bare <main> — a blank screen with only the header and footer.
+ * With the check, a page whose builder is gone falls back to the generic
+ * chrome below and shows its title like any other page.
  */
 $emifree_is_elementor_page = is_page()
+	&& did_action( 'elementor/loaded' )
 	&& 'builder' === get_post_meta( get_queried_object_id(), '_elementor_edit_mode', true );
 ?>
 

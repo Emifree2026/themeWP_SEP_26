@@ -71,149 +71,15 @@ $emifree_contact_info = array(
 			<div class="bg-white rounded-3xl p-8 shadow-xl">
 				<h3 class="text-2xl font-bold text-zinc-900 mb-6">Schreiben Sie uns eine Nachricht</h3>
 
-				<div
-					id="emifree-contact-result"
-					class="hidden rounded-xl p-4 mb-6 text-sm"
-					role="status"
-					aria-live="polite"
-				></div>
-
-				<form
-					id="emifree-contact-form"
-					class="space-y-6"
-					method="post"
-					action="<?php echo esc_url( admin_url( 'admin-ajax.php' ) . '?action=send_contact' ); ?>"
-					novalidate
-				>
-					<input type="hidden" name="emifree_contact_nonce" value="<?php echo esc_attr( wp_create_nonce( 'emifree_contact' ) ); ?>">
-
-					<?php /*
-					 * Antispam, Tier 1: timestamp + honeypot.
-					 * See EN sibling (template-parts/section-contact.php) for
-					 * the full rationale, identical implementation.
-					 */ ?>
-					<input type="hidden" name="emifree_ts" value="<?php echo esc_attr( time() ); ?>">
-					<input
-						type="text"
-						name="website_url"
-						tabindex="-1"
-						autocomplete="off"
-						aria-hidden="true"
-						style="position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden;"
-					>
-
-					<?php /*
-					 * Product-of-interest tag, populated by contact.js when
-					 * the visitor clicks a product-section "Request Quote"
-					 * CTA. The slug (e.g. "mechanical") is whitelisted
-					 * server-side in emifree_handle_contact_submit(); the
-					 * label (e.g. "Mechanische Filtration") is human input
-					 * from the same data-emifree-inquiry-label attribute,
-					 * sanitized + length-capped before embedding in the
-					 * email subject line. Mirrors the EN template's hidden
-					 * inputs above.
-					 */ ?>
-					<input type="hidden" name="product" value="">
-					<input type="hidden" name="product_label" value="">
-
-					<div>
-						<label for="emifree-contact-name" class="sr-only">Name</label>
-						<input
-							type="text"
-							name="name"
-							id="emifree-contact-name"
-							required
-							minlength="2"
-							autocomplete="name"
-							placeholder="Ihr Name"
-							data-emifree-contact-field="name"
-							class="emifree-contact-input w-full px-4 py-4 border-2 rounded-xl focus:outline-none focus:ring-0 transition-all duration-200 border-slate-200 focus:border-blue-500"
-						>
-						<p data-emifree-contact-error="name" class="hidden text-red-500 border-red-300 text-sm mt-2"></p>
-					</div>
-
-					<div>
-						<label for="emifree-contact-email" class="sr-only">E-Mail</label>
-						<input
-							type="email"
-							name="email"
-							id="emifree-contact-email"
-							required
-							autocomplete="email"
-							inputmode="email"
-							placeholder="Ihre E-Mail"
-							data-emifree-contact-field="email"
-							class="emifree-contact-input w-full px-4 py-4 border-2 rounded-xl focus:outline-none focus:ring-0 transition-all duration-200 border-slate-200 focus:border-blue-500"
-						>
-						<p data-emifree-contact-error="email" class="hidden text-red-500 text-sm mt-2"></p>
-					</div>
-
-					<div>
-						<label for="emifree-contact-company" class="sr-only">Firmenname</label>
-						<input
-							type="text"
-							name="company"
-							id="emifree-contact-company"
-							required
-							minlength="2"
-							autocomplete="organization"
-							placeholder="Firmenname"
-							data-emifree-contact-field="company"
-							class="emifree-contact-input w-full px-4 py-4 border-2 rounded-xl focus:outline-none focus:ring-0 transition-all duration-200 border-slate-200 focus:border-blue-500"
-						>
-						<p data-emifree-contact-error="company" class="hidden text-red-500 text-sm mt-2"></p>
-					</div>
-
-					<div>
-						<label for="emifree-contact-message" class="sr-only">Nachricht</label>
-						<textarea
-							name="message"
-							id="emifree-contact-message"
-							required
-							minlength="10"
-							rows="5"
-							placeholder="Erzählen Sie uns von Ihrem Projekt..."
-							data-emifree-contact-field="message"
-							class="emifree-contact-input w-full px-4 py-4 border-2 rounded-xl focus:outline-none focus:ring-0 transition-all duration-200 border-slate-200 focus:border-blue-500 resize-y"
-						></textarea>
-						<p data-emifree-contact-error="message" class="hidden text-red-500 text-sm mt-2"></p>
-					</div>
-
-					<button
-						type="submit"
-						id="emifree-contact-submit"
-						class="w-full text-white py-4 rounded-xl font-semibold text-lg hover:shadow-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
-						style="background: linear-gradient(90deg, #1d4ed8 0%, #06b6d4 100%); box-shadow: 0 10px 25px rgba(6, 182, 212, 0.25);"
-					>
-						<span data-emifree-contact-submit-label>Nachricht senden</span>
-						<svg
-							data-emifree-contact-submit-icon-idle
-							class="w-5 h-5"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							viewBox="0 0 24 24"
-							aria-hidden="true"
-						>
-							<?php echo $emifree_contact_icons['send']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped, SVG markup, controlled. ?>
-						</svg>
-						<svg
-							data-emifree-contact-submit-icon-loading
-							class="hidden w-5 h-5 animate-spin"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							viewBox="0 0 24 24"
-							aria-hidden="true"
-						>
-							<?php echo $emifree_contact_icons['loader']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped, SVG markup, controlled. ?>
-						</svg>
-					</button>
-				</form>
+<?php
+// The form markup lives in a shared partial so the classic homepage
+// and the [emifree_contact_form] shortcode (Elementor) can never drift.
+$emifree_contact_form_lang = 'de';
+$emifree_contact_form_partial = file_exists( get_stylesheet_directory() . '/template-parts/partials/contact-form.php' )
+	? get_stylesheet_directory() . '/template-parts/partials/contact-form.php'
+	: get_template_directory() . '/template-parts/partials/contact-form.php';
+include $emifree_contact_form_partial;
+?>
 			</div>
 
 			<div>

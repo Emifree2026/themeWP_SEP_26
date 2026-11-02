@@ -41,15 +41,25 @@ if ( ! function_exists( 'emifree_get_mechanical_gallery' ) ) :
 	/**
 	 * Return the 3 mechanical product photos as [filename, alt] pairs.
 	 *
-	 * Uses the `*.original.webp` variants (fotom1.original.webp,
-	 * fotom5.original.webp, fotom6.original.webp) rather than the
-	 * compressed `*.webp` siblings. The originals are ~2x the byte
-	 * size of the compressed ones (47 KB vs 22 KB, 49 KB vs 23 KB,
-	 * 60 KB vs 25 KB) and noticeably crisper on the gallery's
-	 * large-image role. The compressed `*.webp` files remain on disk
-	 * for the home-page product card (where they're rendered at
-	 * 800×1000 inside a 4:5 card, so the extra weight would be
-	 * wasted) — see template-parts/section-products.php.
+	 * Uses the `*-gallery.webp` variants (fotom1-gallery.webp,
+	 * fotom5-gallery.webp, fotom6-gallery.webp) rather than the
+	 * compressed `*.webp` siblings. The gallery files are 1200px
+	 * wide (~2x the byte size of the compressed ones: 47 KB vs 22 KB,
+	 * 49 KB vs 23 KB, 60 KB vs 25 KB) and noticeably crisper on the
+	 * gallery's large-image role — the zoom panel magnifies the
+	 * source at 250%, and a 600px source visibly softens under it.
+	 * The compressed `*.webp` files remain on disk for the home-page
+	 * product card (where they're rendered at 800×1000 inside a 4:5
+	 * card, so the extra weight would be wasted) — see
+	 * template-parts/section-products.php.
+	 *
+	 * Naming note: these files were previously called
+	 * `fotom*.original.webp`. The deploy build script strips
+	 * `*.original.*` files from the ZIP as dead weight, which
+	 * silently 404'd every gallery image on the mechanical product
+	 * page in production. The `-gallery` suffix keeps them clear of
+	 * that pattern; the build script now also refuses to build if
+	 * any excluded file is referenced from code.
 	 *
 	 * The alt text is short (the page already names the product in
 	 * the heading above the gallery; an empty alt would be equally
@@ -61,15 +71,15 @@ if ( ! function_exists( 'emifree_get_mechanical_gallery' ) ) :
 	function emifree_get_mechanical_gallery() {
 		return array(
 			array(
-				'filename' => 'fotom1.original.webp',
+				'filename' => 'fotom1-gallery.webp',
 				'alt'      => 'ECO AIR Cleaner, side view',
 			),
 			array(
-				'filename' => 'fotom5.original.webp',
+				'filename' => 'fotom5-gallery.webp',
 				'alt'      => 'ECO AIR Cleaner, control panel',
 			),
 			array(
-				'filename' => 'fotom6.original.webp',
+				'filename' => 'fotom6-gallery.webp',
 				'alt'      => 'ECO AIR Cleaner, installed',
 			),
 		);

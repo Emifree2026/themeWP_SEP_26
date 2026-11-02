@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'EMIFREE_THEME_VERSION' ) ) {
-	define( 'EMIFREE_THEME_VERSION', '1.5.2' );
+	define( 'EMIFREE_THEME_VERSION', '1.7.0' );
 }
 
 // Virtual-route version for the per-product long-form landing pages
@@ -196,6 +196,14 @@ require_once get_template_directory() . '/inc/page-seed.php';
 // the /en/knowledge/... pattern used for the Knowledge sub-pages.
 // See inc/products-page-routes.php.
 require_once get_template_directory() . '/inc/products-page-routes.php';
+
+// Server side of the Elementor Pro (atomic) contact form: the Tier-1
+// antispam checks re-implemented on the Pro path, the subject-line
+// resolution Elementor Pro does not do, and the runtime nonce refresh
+// that keeps cached pages submittable. The classic form in
+// template-parts/partials/contact-form.php is untouched and keeps
+// working; see inc/atomic-form.php for the full rationale.
+require_once get_template_directory() . '/inc/atomic-form.php';
 
 /**
  * Home subpath, the directory under which WordPress is installed
@@ -1789,18 +1797,7 @@ function emifree_enqueue_contact_script() {
 			// language trees. The label is what the email subject
 			// prefix uses (filtered by slug on the server side); the
 			// message is what gets prepended to the textarea.
-			'prefillMessages' => array(
-				'mechanical' => array(
-					'en' => array(
-						'label'   => 'Mechanical Filtration',
-						'message' => 'I would like a quote for Mechanical Filtration.',
-					),
-					'de' => array(
-						'label'   => 'Mechanische Filtration',
-						'message' => 'Ich möchte ein Angebot für Mechanische Filtration anfordern.',
-					),
-				),
-			),
+			'prefillMessages' => emifree_contact_prefill_messages(),
 		)
 	);
 }
@@ -1826,6 +1823,15 @@ function emifree_enqueue_contact_script() {
  *      CSS (position: absolute; left: -9999px) and given
  *      tabindex="-1" + aria-hidden="true". Volume bots reflexively
  *      fill every visible field; this one rejects them.
+ *
+ *      NOTE: this check is CLASSIC-PATH ONLY. The Elementor Pro atomic
+ *      form has no honeypot field type (there is no honeypot element
+ *      anywhere in elementor-pro/modules/atomic-form) and its only
+ *      built-in option, Akismet, is inactive on this site (the plugin
+ *      is not installed and no API key is set, so the akismet-enabled
+ *      prop does not even exist in the atomic form's schema). /en/ and
+ *      /de/ are hand-written PHP forms, not Elementor forms, so the
+ *      classic path keeps its own honeypot check here.
  *
  *   2. Submission timing. The 'emifree_ts' hidden field holds
  *      seconds-since-epoch at page-load time (set by contact.js on
@@ -1854,6 +1860,18 @@ function emifree_enqueue_contact_script() {
  * @return true|WP_Error
  */
 function emifree_check_contact_antispam() {
+	/*
+	 * The timing window + the per-IP rate limit live in the shared core
+	 * (emifree_contact_antispam_core() in inc/atomic-form.php) so that
+	 * the classic AJAX handler and the Elementor Pro atomic form run
+	 * exactly the same rules.
+	 *
+	 * The honeypot check is NOT part of the shared core any more: the
+	 * Pro atomic form has no honeypot field type (and no Akismet, see
+	 * the note above), while the classic form is a hand-written PHP
+	 * form whose honeypot is the only volume-bot defence it has. The
+	 * error codes, messages and status codes are unchanged.
+	 */
 	$emifree_honeypot = isset( $_POST['website_url'] )
 		? trim( (string) wp_unslash( $_POST['website_url'] ) )
 		: '';
@@ -1865,46 +1883,9 @@ function emifree_check_contact_antispam() {
 		);
 	}
 
-	$emifree_min_seconds = defined( 'EMIFREE_CONTACT_MIN_SECONDS' ) ? (int) EMIFREE_CONTACT_MIN_SECONDS : 3;
-	$emifree_max_seconds = defined( 'EMIFREE_CONTACT_MAX_SECONDS' ) ? (int) EMIFREE_CONTACT_MAX_SECONDS : 3600;
-	$emifree_ts_raw      = isset( $_POST['emifree_ts'] ) ? (string) wp_unslash( $_POST['emifree_ts'] ) : '';
-	$emifree_ts          = ctype_digit( $emifree_ts_raw ) ? (int) $emifree_ts_raw : 0;
-	if ( ! $emifree_ts ) {
-		return new WP_Error(
-			'ts_missing',
-			__( 'Submission could not be processed. Please try again.', 'emifree-theme' ),
-			array( 'status' => 400 )
-		);
-	}
-	$emifree_elapsed = time() - $emifree_ts;
-	if ( $emifree_elapsed < $emifree_min_seconds || $emifree_elapsed > $emifree_max_seconds ) {
-		return new WP_Error(
-			'ts_out_of_range',
-			__( 'Submission could not be processed. Please try again.', 'emifree-theme' ),
-			array( 'status' => 400 )
-		);
-	}
+	$emifree_ts_raw = isset( $_POST['emifree_ts'] ) ? (string) wp_unslash( $_POST['emifree_ts'] ) : '';
 
-	$emifree_ip_raw    = isset( $_SERVER['REMOTE_ADDR'] ) ? (string) wp_unslash( $_SERVER['REMOTE_ADDR'] ) : '';
-	$emifree_ip_clean  = trim( $emifree_ip_raw );
-	if ( '' !== $emifree_ip_clean ) {
-		$emifree_rate_max    = defined( 'EMIFREE_CONTACT_RATE_MAX' )    ? (int) EMIFREE_CONTACT_RATE_MAX    : 3;
-		$emifree_rate_window = defined( 'EMIFREE_CONTACT_RATE_WINDOW' ) ? (int) EMIFREE_CONTACT_RATE_WINDOW : HOUR_IN_SECONDS;
-		$emifree_rate_key    = 'emifree_contact_ip_' . hash( 'sha256', $emifree_ip_clean );
-		$emifree_rate_count  = (int) get_transient( $emifree_rate_key );
-		if ( $emifree_rate_count >= $emifree_rate_max ) {
-			return new WP_Error(
-				'rate_limited',
-				__( 'Too many submissions from your network. Please try again later.', 'emifree-theme' ),
-				array( 'status' => 429 )
-			);
-		}
-		// Increment AFTER passing the check so the Nth submission itself counts.
-		// (1st -> count becomes 1, 2nd -> 2, 3rd -> 3, 4th arrives and sees 3 → 429.)
-		set_transient( $emifree_rate_key, $emifree_rate_count + 1, $emifree_rate_window );
-	}
-
-	return true;
+	return emifree_contact_antispam_core( $emifree_ts_raw );
 }
 
 /**
