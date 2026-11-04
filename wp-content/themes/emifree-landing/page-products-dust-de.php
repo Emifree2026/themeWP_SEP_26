@@ -3,8 +3,10 @@
  * Page template: /de/produkte/entstaubung/
  *
  * Deutsche Variante von page-products-dust.php. Eigene URL,
- * Canonical, BreadcrumbList und hreflang-Paar. Rendert
- * template-parts/page-products-dust-de.php.
+ * Canonical, BreadcrumbList und hreflang-Paar. Rendert das
+ * Elementor-Dokument der Seite "entstaubung" und fällt auf
+ * template-parts/page-products-dust-de.php zurück, solange die Seite
+ * noch keinen Elementor-Inhalt hat.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -53,6 +55,6 @@ emifree_seo_page_with_breadcrumb(
 
 get_header();
 
-require_once get_template_directory() . '/template-parts/page-products-dust-de.php';
+emifree_render_product_body( 'dust', 'de' );
 
 get_footer();

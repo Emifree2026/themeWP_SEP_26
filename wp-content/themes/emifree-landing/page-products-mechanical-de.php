@@ -7,7 +7,9 @@
  * Abmessungen, Spezifikation und Broschüre für die mechanische
  * ECO-AIR-Reiniger-Linie.
  *
- * Renders template-parts/page-products-mechanical-de.php.
+ * Rendert das Elementor-Dokument der Seite "mechanische-filtration"
+ * und fällt auf template-parts/page-products-mechanical-de.php
+ * zurück, solange die Seite noch keinen Elementor-Inhalt hat.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -56,6 +58,6 @@ emifree_seo_page_with_breadcrumb(
 
 get_header();
 
-require_once get_template_directory() . '/template-parts/page-products-mechanical-de.php';
+emifree_render_product_body( 'mechanical', 'de' );
 
 get_footer();

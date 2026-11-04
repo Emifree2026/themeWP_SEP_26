@@ -7,7 +7,9 @@
  * sibling. Renders the gallery, dimensions, specs, and brochure
  * sections for the mechanical product family.
  *
- * Renders template-parts/page-products-mechanical.php.
+ * Renders the Elementor document of the "mechanical" page, falling
+ * back to template-parts/page-products-mechanical.php while that
+ * page has no Elementor content yet.
  *
  * The intermediate "Products" breadcrumb points to /en/#products
  * (the home-page anchor) until /en/products/ exists as its own
@@ -60,6 +62,6 @@ emifree_seo_page_with_breadcrumb(
 
 get_header();
 
-require_once get_template_directory() . '/template-parts/page-products-mechanical.php';
+emifree_render_product_body( 'mechanical', 'en' );
 
 get_footer();

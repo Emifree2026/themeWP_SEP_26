@@ -7,7 +7,9 @@
  * Abmessungen, Leistungskurve, Spezifikation und Angebot für die
  * elektrostatische EARIA 1000 m³/h Linie.
  *
- * Renders template-parts/page-products-electrostatic-de.php.
+ * Rendert das Elementor-Dokument der Seite "elektrostatische-filtration"
+ * und fällt auf template-parts/page-products-electrostatic-de.php
+ * zurück, solange die Seite noch keinen Elementor-Inhalt hat.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -56,6 +58,6 @@ emifree_seo_page_with_breadcrumb(
 
 get_header();
 
-require_once get_template_directory() . '/template-parts/page-products-electrostatic-de.php';
+emifree_render_product_body( 'electrostatic', 'de' );
 
 get_footer();
