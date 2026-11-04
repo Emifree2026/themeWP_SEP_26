@@ -62,7 +62,7 @@ $emifree_specs_rows        = emifree_get_electrostatic_specs_rows( 'de' );
 $emifree_dimension_images  = emifree_get_electrostatic_dimension_images( false );
 $emifree_performance_curves = emifree_get_electrostatic_performance_curves( 'de' );
 $emifree_cta               = emifree_get_electrostatic_cta( 'de' );
-$emifree_contact_url       = home_url( '/de/?quote=elektrostatische-filtration#contact' );
+$emifree_contact_url       = home_url( '/de/?quote=electrostatic#contact' );
 ?>
 
 <div class="min-h-screen bg-white">

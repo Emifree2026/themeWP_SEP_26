@@ -29,7 +29,7 @@ $emifree_uri         = get_template_directory_uri() . '/assets/products/dust/';
 $emifree_gallery     = emifree_get_dust_gallery();
 $emifree_hero_intro  = emifree_get_dust_hero_intro( 'de' );
 $emifree_cta         = emifree_get_dust_cta( 'de' );
-$emifree_contact_url = home_url( '/de/?quote=entstaubung#contact' );
+$emifree_contact_url = home_url( '/de/?quote=dust#contact' );
 ?>
 
 <div class="min-h-screen bg-white">
