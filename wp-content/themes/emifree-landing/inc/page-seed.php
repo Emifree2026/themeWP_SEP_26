@@ -26,6 +26,10 @@
  *     `emifree_language` convention used by the blog_post CPT. Used
  *     by future front-end filtering to scope page lists to one
  *     language.
+ *   - `emifree_translation_of` post meta → the sibling page in the
+ *     other language, so the admin's Translations box, the language
+ *     switcher and the hreflang map can all find the pair. See
+ *     inc/translations.php.
  *   - `post_parent` → builds the URL hierarchy
  *     (`/products/mechanical/` from `mechanical` whose parent has
  *     `post_name=products`).
@@ -47,11 +51,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Canonical seed list. Each entry has:
- *   - post_name   : the URL slug
- *   - post_title  : human-readable title (shown in WP admin)
- *   - parent_name : post_name of the parent page (or '' for top-level)
- *   - language    : 'en' or 'de' (recorded in emifree_language meta)
- *   - template    : the page-{slug}.php file (or 'default')
+ *   - post_name      : the URL slug
+ *   - post_title     : human-readable title (shown in WP admin)
+ *   - parent_name    : post_name of the parent page (or '' for top-level)
+ *   - language       : 'en' or 'de' (recorded in emifree_language meta)
+ *   - template       : the page-{slug}.php file (or 'default')
+ *   - translation_of : post_name of the sibling page in the other
+ *                      language (or '' when the page has no twin)
  *
  * To add a new product page (e.g. Electrostatic or Dust), append
  * entries here. To add a future language (e.g. French), add the
@@ -61,62 +67,70 @@ function emifree_get_seed_pages() {
 	return array(
 		// --- EN: Products index (parent) ---
 		array(
-			'post_name'   => 'products',
-			'post_title'  => 'Products',
-			'parent_name' => '',
-			'language'    => 'en',
-			'template'    => 'default',
+			'post_name'      => 'products',
+			'post_title'     => 'Products',
+			'parent_name'    => '',
+			'language'       => 'en',
+			'template'       => 'default',
+			'translation_of' => 'produkte',
 		),
 		array(
-			'post_name'   => 'mechanical',
-			'post_title'  => 'Mechanical Oil Mist Extraction',
-			'parent_name' => 'products',
-			'language'    => 'en',
-			'template'    => 'page-products-mechanical.php',
+			'post_name'      => 'mechanical',
+			'post_title'     => 'Mechanical Oil Mist Extraction',
+			'parent_name'    => 'products',
+			'language'       => 'en',
+			'template'       => 'page-products-mechanical.php',
+			'translation_of' => 'mechanische-filtration',
 		),
 		array(
-			'post_name'   => 'electrostatic',
-			'post_title'  => 'Electrostatic Air Filtration',
-			'parent_name' => 'products',
-			'language'    => 'en',
-			'template'    => 'page-products-electrostatic.php',
+			'post_name'      => 'electrostatic',
+			'post_title'     => 'Electrostatic Air Filtration',
+			'parent_name'    => 'products',
+			'language'       => 'en',
+			'template'       => 'page-products-electrostatic.php',
+			'translation_of' => 'elektrostatische-filtration',
 		),
 		array(
-			'post_name'   => 'dust',
-			'post_title'  => 'Dust Filtration',
-			'parent_name' => 'products',
-			'language'    => 'en',
-			'template'    => 'page-products-dust.php',
+			'post_name'      => 'dust',
+			'post_title'     => 'Dust Filtration',
+			'parent_name'    => 'products',
+			'language'       => 'en',
+			'template'       => 'page-products-dust.php',
+			'translation_of' => 'entstaubung',
 		),
 
 		// --- DE: Produkte index (parent) ---
 		array(
-			'post_name'   => 'produkte',
-			'post_title'  => 'Produkte',
-			'parent_name' => '',
-			'language'    => 'de',
-			'template'    => 'default',
+			'post_name'      => 'produkte',
+			'post_title'     => 'Produkte',
+			'parent_name'    => '',
+			'language'       => 'de',
+			'template'       => 'default',
+			'translation_of' => 'products',
 		),
 		array(
-			'post_name'   => 'mechanische-filtration',
-			'post_title'  => 'Mechanische Ölnebelfiltration',
-			'parent_name' => 'produkte',
-			'language'    => 'de',
-			'template'    => 'page-products-mechanical-de.php',
+			'post_name'      => 'mechanische-filtration',
+			'post_title'     => 'Mechanische Ölnebelfiltration',
+			'parent_name'    => 'produkte',
+			'language'       => 'de',
+			'template'       => 'page-products-mechanical-de.php',
+			'translation_of' => 'mechanical',
 		),
 		array(
-			'post_name'   => 'elektrostatische-filtration',
-			'post_title'  => 'Elektrostatische Luftfiltration',
-			'parent_name' => 'produkte',
-			'language'    => 'de',
-			'template'    => 'page-products-electrostatic-de.php',
+			'post_name'      => 'elektrostatische-filtration',
+			'post_title'     => 'Elektrostatische Luftfiltration',
+			'parent_name'    => 'produkte',
+			'language'       => 'de',
+			'template'       => 'page-products-electrostatic-de.php',
+			'translation_of' => 'electrostatic',
 		),
 		array(
-			'post_name'   => 'entstaubung',
-			'post_title'  => 'Staubfiltration',
-			'parent_name' => 'produkte',
-			'language'    => 'de',
-			'template'    => 'page-products-dust-de.php',
+			'post_name'      => 'entstaubung',
+			'post_title'     => 'Staubfiltration',
+			'parent_name'    => 'produkte',
+			'language'       => 'de',
+			'template'       => 'page-products-dust-de.php',
+			'translation_of' => 'dust',
 		),
 	);
 }
@@ -176,6 +190,13 @@ function emifree_find_page_id_by_slug( $emifree_slug ) {
 function emifree_seed_one_page( $emifree_entry, $emifree_parent_id_by_slug ) {
 	$emifree_existing_id = emifree_find_page_id_by_slug( $emifree_entry['post_name'] );
 	if ( $emifree_existing_id ) {
+		// The page already exists. Heal the routing meta when it is
+		// missing — a page created by hand (or by an older seeder
+		// version) has no template and no language, which breaks the
+		// template hierarchy and the language switcher. Values that are
+		// already set are left alone, so a deliberate change made in
+		// the admin survives.
+		emifree_reconcile_seed_meta( $emifree_existing_id, $emifree_entry );
 		return $emifree_existing_id;
 	}
 
@@ -219,10 +240,91 @@ function emifree_seed_one_page( $emifree_entry, $emifree_parent_id_by_slug ) {
 }
 
 /**
+ * Fill in the routing meta of an existing page, without overwriting
+ * anything that is already set.
+ *
+ * The seeder is the source of truth for which template renders a page
+ * and which language it belongs to, but an editor may legitimately
+ * change either. So: only fill a gap, never overwrite a value.
+ *
+ * @param int   $emifree_post_id Post ID.
+ * @param array $emifree_entry   One row from emifree_get_seed_pages().
+ */
+function emifree_reconcile_seed_meta( $emifree_post_id, $emifree_entry ) {
+	if ( ! empty( $emifree_entry['template'] ) ) {
+		$emifree_template = get_post_meta( $emifree_post_id, '_wp_page_template', true );
+		if ( ! $emifree_template ) {
+			update_post_meta( $emifree_post_id, '_wp_page_template', $emifree_entry['template'] );
+		}
+	}
+
+	if ( ! empty( $emifree_entry['language'] ) ) {
+		$emifree_language = get_post_meta( $emifree_post_id, 'emifree_language', true );
+		if ( ! $emifree_language ) {
+			update_post_meta( $emifree_post_id, 'emifree_language', $emifree_entry['language'] );
+		}
+	}
+}
+
+/**
+ * Link each page to its translation twin.
+ *
+ * Runs as a third pass, after every page row exists, so both halves of
+ * a pair are known. The link is written in both directions: each page
+ * points at its sibling through `emifree_translation_of`, which is what
+ * the admin Translations box, the language switcher and the hreflang
+ * map read.
+ *
+ * @param array<string,int> $emifree_id_map post_name => post ID.
+ * @return int Number of pairs linked.
+ */
+function emifree_link_translation_twins( $emifree_id_map ) {
+	$emifree_entries = emifree_get_seed_pages();
+	$emifree_linked  = 0;
+	$emifree_seen    = array();
+
+	foreach ( $emifree_entries as $emifree_entry ) {
+		$emifree_slug = $emifree_entry['post_name'];
+		if ( empty( $emifree_entry['translation_of'] ) ) {
+			continue;
+		}
+		// Each pair is visited twice (once from each side). Link it on
+		// the first visit only.
+		$emifree_key = $emifree_slug . '|' . $emifree_entry['translation_of'];
+		if ( isset( $emifree_seen[ $emifree_key ] ) ) {
+			continue;
+		}
+		$emifree_seen[ $emifree_key ] = true;
+
+		$emifree_id   = isset( $emifree_id_map[ $emifree_slug ] ) ? (int) $emifree_id_map[ $emifree_slug ] : 0;
+		$emifree_twin = isset( $emifree_id_map[ $emifree_entry['translation_of'] ] ) ? (int) $emifree_id_map[ $emifree_entry['translation_of'] ] : 0;
+
+		if ( ! $emifree_id || ! $emifree_twin || $emifree_id === $emifree_twin ) {
+			continue;
+		}
+
+		// Only fill a gap: an editor may have pointed the page at a
+		// different twin on purpose.
+		$emifree_current = (int) get_post_meta( $emifree_id, 'emifree_translation_of', true );
+		if ( ! $emifree_current ) {
+			update_post_meta( $emifree_id, 'emifree_translation_of', $emifree_twin );
+		}
+		$emifree_current = (int) get_post_meta( $emifree_twin, 'emifree_translation_of', true );
+		if ( ! $emifree_current ) {
+			update_post_meta( $emifree_twin, 'emifree_translation_of', $emifree_id );
+		}
+
+		$emifree_linked++;
+	}
+
+	return $emifree_linked;
+}
+
+/**
  * Run the full seed pass. Two-phase: first seed entries that have no
  * parent (the parent pages themselves), then seed the children. This
  * ordering is robust against the seed list being edited to add a new
- * parent later.
+ * parent later. A third pass links the EN/DE translation twins.
  *
  * @return array{created:int, existing:int, errors:array<int,string>}
  */
@@ -282,6 +384,10 @@ function emifree_seed_pages_run() {
 			$emifree_errors[] = $emifree_entry['post_name'];
 		}
 	}
+
+	// Third pass: link the EN/DE translation twins now that every page
+	// row is known.
+	emifree_link_translation_twins( $emifree_id_map );
 
 	return array(
 		'created'  => $emifree_created,

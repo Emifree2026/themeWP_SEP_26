@@ -197,6 +197,22 @@ require_once get_template_directory() . '/inc/page-seed.php';
 // See inc/products-page-routes.php.
 require_once get_template_directory() . '/inc/products-page-routes.php';
 
+// Translation twins: one page per language, linked to each other through
+// the emifree_language / emifree_translation_of post meta, with an
+// admin box that copies one page's Elementor layout onto its sibling.
+// Replaces WPML/Polylang — see inc/translations.php for why the site
+// deliberately runs without a multilingual plugin.
+require_once get_template_directory() . '/inc/translations.php';
+
+// Elementor documents behind the product routes. The six product
+// pages are WordPress pages whose Elementor content lives in their
+// own `_elementor_data`; this module resolves the document for a
+// route, makes sure its stylesheet is enqueued (Elementor skips that
+// on a non-singular request) and renders it — with the PHP template
+// as the fallback for a page that has not been migrated yet.
+// See inc/elementor-product-docs.php.
+require_once get_template_directory() . '/inc/elementor-product-docs.php';
+
 // Server side of the Elementor Pro (atomic) contact form: the Tier-1
 // antispam checks re-implemented on the Pro path, the subject-line
 // resolution Elementor Pro does not do, and the runtime nonce refresh
