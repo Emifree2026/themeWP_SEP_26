@@ -177,6 +177,45 @@ function emifree_find_page_id_by_slug( $emifree_slug ) {
 }
 
 /**
+ * Find the seeded page of a product family in one language.
+ *
+ * A product family has one page per language, and the two halves do NOT
+ * share a slug: the English page is `mechanical`, the German one is
+ * `mechanische-filtration`. The seed list links them through
+ * `translation_of`, so the language alone decides which post_name to
+ * look up.
+ *
+ * The family slug may be given either way round — `mechanical` (the
+ * English post_name) or `mechanische-filtration` (the German one) both
+ * resolve, because the matcher accepts a hit on either column.
+ *
+ * @param string $emifree_family_slug Product family slug.
+ * @param string $emifree_lang         'en' or 'de'.
+ * @return int Post ID, or 0 when the family is not seeded.
+ */
+function emifree_find_product_page_id( $emifree_family_slug, $emifree_lang = 'en' ) {
+	if ( '' === $emifree_family_slug ) {
+		return 0;
+	}
+
+	foreach ( emifree_get_seed_pages() as $emifree_entry ) {
+		if ( $emifree_entry['language'] !== $emifree_lang ) {
+			continue;
+		}
+		if ( $emifree_entry['post_name'] !== $emifree_family_slug && $emifree_entry['translation_of'] !== $emifree_family_slug ) {
+			continue;
+		}
+
+		$emifree_id = emifree_find_page_id_by_slug( $emifree_entry['post_name'] );
+		if ( $emifree_id ) {
+			return $emifree_id;
+		}
+	}
+
+	return 0;
+}
+
+/**
  * Insert a single seed page if it doesn't already exist.
  *
  * Idempotent: if a page with the same post_name exists (any status),
@@ -253,7 +292,11 @@ function emifree_seed_one_page( $emifree_entry, $emifree_parent_id_by_slug ) {
 function emifree_reconcile_seed_meta( $emifree_post_id, $emifree_entry ) {
 	if ( ! empty( $emifree_entry['template'] ) ) {
 		$emifree_template = get_post_meta( $emifree_post_id, '_wp_page_template', true );
-		if ( ! $emifree_template ) {
+		// 'default' is WordPress's "no custom template" value, so it counts
+		// as a gap: a page created by hand carries it, and the seeded
+		// template is what renders the SEO block and delegates the body.
+		$emifree_is_gap = ( ! $emifree_template ) || ( 'default' === $emifree_template );
+		if ( $emifree_is_gap && 'default' !== $emifree_entry['template'] ) {
 			update_post_meta( $emifree_post_id, '_wp_page_template', $emifree_entry['template'] );
 		}
 	}

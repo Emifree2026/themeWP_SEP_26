@@ -36,19 +36,20 @@ if ( ! defined( 'ABSPATH' ) ) {
  * then falls back to the PHP template, so a half-migrated site keeps
  * serving the old markup instead of an empty page.
  *
- * @param string $emifree_slug Route slug, e.g. 'mechanical'.
- * @param string $emifree_lang Language, 'en' or 'de'. The slug
- *                             already encodes the language (the EN
- *                             and DE pages have different
- *                             post_names), so it is only carried for
- *                             the filter and for future per-language
- *                             documents.
+ * @param string $emifree_slug Route slug. May be the product family
+ *                             ('mechanical') or the language's own
+ *                             slug ('mechanische-filtration').
+ * @param string $emifree_lang Language, 'en' or 'de'.
  * @return int Elementor document (post) ID, or 0.
  */
 function emifree_product_elementor_document_id( $emifree_slug, $emifree_lang ) {
 	$emifree_doc_id = 0;
 
-	$emifree_page_id = emifree_find_page_id_by_slug( $emifree_slug );
+	// The family slug and the language decide the page: the German
+	// sibling of `mechanical` is `mechanische-filtration`, and looking
+	// the slug up on its own would render the English document on the
+	// German URL.
+	$emifree_page_id = emifree_find_product_page_id( $emifree_slug, $emifree_lang );
 	if ( $emifree_page_id ) {
 		$emifree_data = get_post_meta( $emifree_page_id, '_elementor_data', true );
 		if ( ! empty( $emifree_data ) && '[]' !== trim( (string) $emifree_data ) ) {
@@ -81,6 +82,65 @@ function emifree_current_product_route() {
 		'lang' => $emifree_lang,
 	);
 }
+
+/**
+ * Is the current request one of the product pages?
+ *
+ * Two URL shapes reach the product templates:
+ *
+ *   - the virtual route (/en/products/mechanical/), where the query vars
+ *     emifree_product / _slug / _lang are set, and
+ *   - the plain WordPress page (/products/mechanical/), where the seeded
+ *     page carries a page-products-*.php template.
+ *
+ * @return bool
+ */
+function emifree_is_product_request() {
+	if ( emifree_current_product_route() ) {
+		return true;
+	}
+
+	if ( ! is_page() ) {
+		return false;
+	}
+
+	return 0 === strpos( (string) get_page_template_slug(), 'page-products-' );
+}
+
+/**
+ * Enqueue the product page's behaviour and styles.
+ *
+ * The behaviour script and the state stylesheet belong to the theme, not
+ * to the Elementor document: the atomic style converter cannot express
+ * an attribute selector, so the states the product pages need (the
+ * active section pill, the active thumbnail, the revealed back-to-top
+ * button) live in assets/css/product-elementor.css. See that file for
+ * the full explanation.
+ *
+ * Loaded on both URL shapes — the virtual route and the plain page — so
+ * the two render identically.
+ */
+function emifree_enqueue_product_page_assets() {
+	if ( is_admin() || ! emifree_is_product_request() ) {
+		return;
+	}
+
+	wp_enqueue_script(
+		'emifree-product-page',
+		get_template_directory_uri() . '/assets/js/sections/product-page.js',
+		array(),
+		EMIFREE_THEME_VERSION,
+		true
+	);
+
+	wp_enqueue_style(
+		'emifree-product-elementor',
+		get_template_directory_uri() . '/assets/css/product-elementor.css',
+		array(),
+		EMIFREE_THEME_VERSION
+	);
+}
+add_action( 'wp_enqueue_scripts', 'emifree_enqueue_product_page_assets', 20 );
 
 /**
  * Enqueue the Elementor styles for the product route.
@@ -154,14 +214,21 @@ function emifree_render_product_body( $emifree_slug, $emifree_lang ) {
 		return;
 	}
 
+	// The wrapper gives the theme's product stylesheet and behaviour
+	// script a scoping hook: the landing page and the product documents
+	// share Elementor's `.elementor` wrapper, and the product rules must
+	// not reach the landing page.
+	echo '<div class="emifree-product-doc">';
+
 	// On the bare URL (/products/mechanical/) the page IS the document.
 	// the_content() runs Elementor's own content filter, which renders
 	// it; get_builder_content_for_display() would refuse, because it
 	// guards against rendering the post that is already being shown.
 	if ( (int) get_the_ID() === $emifree_doc_id ) {
 		the_content();
-		return;
+	} else {
+		echo \Elementor\Plugin::instance()->frontend->get_builder_content_for_display( $emifree_doc_id, false );
 	}
 
-	echo \Elementor\Plugin::instance()->frontend->get_builder_content_for_display( $emifree_doc_id, false );
+	echo '</div>';
 }

@@ -1,0 +1,97 @@
+/**
+ * Product page — the states the Elementor document cannot express.
+ *
+ * WHY THIS FILE EXISTS
+ * --------------------
+ * Elementor 4.3.5's atomic style converter understands PSEUDO-CLASS
+ * states only:
+ *
+ *   & :hover            →  .elementor .e-<hash>:hover          ✓ a real rule
+ *   & a { … }           →  written into the rule body verbatim   ✗ discarded
+ *   &[aria-current] {…} →  written into the rule body verbatim   ✗ discarded
+ *
+ * The product pages need three states that fall outside that grammar:
+ *
+ *   - the ACTIVE section pill in the right-hand rail, which is driven by
+ *     the `aria-current` attribute the scroll-spy writes;
+ *   - the ACTIVE gallery thumbnail;
+ *   - the REVEALED back-to-top button, which is `opacity: 0` until the
+ *     reader has scrolled past the hero.
+ *
+ * They live here instead, scoped to `.emifree-product-doc` — the wrapper
+ * emifree_render_product_body() prints around the document — so they can
+ * never reach the landing page or any other Elementor document.
+ *
+ * Every selector below carries an id or an id + attribute/class pair, so
+ * it outranks Elementor's own `.elementor .e-<hash>` rules (0,2,0) no
+ * matter which stylesheet the browser loads first.
+ */
+
+/* -------------------------------------------------------------------------
+ * Link colour
+ *
+ * The kit paints every anchor with `--accent-link` (blue). A link
+ * paragraph in the product document carries its own colour — a slate
+ * breadcrumb, a blue "back to home", white text on the blue back-to-top
+ * pill — so the anchor has to inherit the paragraph's colour instead of
+ * the kit's.
+ * ---------------------------------------------------------------------- */
+.emifree-product-doc .elementor .e-paragraph-base a {
+	color: inherit;
+	text-decoration: none;
+}
+
+/* -------------------------------------------------------------------------
+ * Section navigator (the right-hand rail)
+ * ---------------------------------------------------------------------- */
+.emifree-product-doc #emifree-submenu a:focus-visible {
+	outline: 2px solid #2563eb;
+	outline-offset: 2px;
+	border-radius: 9999px;
+}
+
+/* The active section — `aria-current` is written by product-page.js. */
+.emifree-product-doc #emifree-submenu [aria-current="true"] {
+	background-color: #2563eb;
+}
+
+.emifree-product-doc #emifree-submenu [aria-current="true"] a {
+	color: #ffffff;
+}
+
+/* The icon inherits `currentColor` from its wrapper, so the colour has
+   to be set on the <svg> itself. */
+.emifree-product-doc #emifree-submenu [aria-current="true"] svg {
+	color: #ffffff;
+}
+
+/* -------------------------------------------------------------------------
+ * Gallery thumbnails
+ *
+ * The thumbnails are bare <img> widgets — an atomic image with a link
+ * renders the anchor around the image and the kit styles that wrapper
+ * like a blue button. product-page.js gives them button semantics and
+ * marks the selected one with `.is-active`.
+ * ---------------------------------------------------------------------- */
+.emifree-product-doc img[id^="emifree-thumb-"].is-active {
+	border-color: #2563eb;
+	transform: scale(1.05);
+}
+
+.emifree-product-doc img[id^="emifree-thumb-"]:focus-visible {
+	outline: 2px solid #2563eb;
+	outline-offset: 2px;
+}
+
+/* -------------------------------------------------------------------------
+ * Back-to-top button (mobile only — the document hides it on desktop)
+ * ---------------------------------------------------------------------- */
+.emifree-product-doc #emifree-back-to-top {
+	opacity: 0;
+	pointer-events: none;
+}
+
+.emifree-product-doc #emifree-back-to-top.is-visible {
+	opacity: 1;
+	pointer-events: auto;
+}
