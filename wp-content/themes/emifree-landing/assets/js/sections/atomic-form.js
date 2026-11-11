@@ -45,6 +45,12 @@
  *     the client can only ever prefill a slug the server accepts, and it
  *     prefills the sentence of the language the visitor is on.
  *
+ *  4. Which forms are "ours". The form-name prefixes come from the server
+ *     as well (window.emifreeAtomicForm.namePrefixes — the same list the
+ *     server-side spam check uses), so this script protects exactly the
+ *     forms the server protects: "Emifree Contact (EN)" on /en/ and
+ *     "Emifree Kontakt (DE)" on /de/.
+ *
  * There is deliberately NO honeypot injection and NO nonce refresh here:
  *   - the honeypot was dropped (the Pro form has no honeypot field type),
  *   - the nonce-refresh endpoint was removed; the nonce is the one
@@ -59,15 +65,38 @@
 
     var CFG = window.emifreeAtomicForm || {};
     var FORM_SELECTOR = 'form[data-element_type="e-form"]';
-    // The form-name prefixes of "our" forms. One list, one place: the
-    // German form (post 135) is named "Emifree Kontakt (DE)" and is NOT
-    // in this list yet — card 1.2 adds it here and in the matching list
-    // in inc/atomic-form.php, which is what gives /de/ the timestamp,
-    // the timing guard and the rate limit it currently lacks.
-    var NAME_PREFIXES = ['Emifree Contact'];
+    // The form-name prefixes of "our" forms.
+    //
+    // The authoritative list is the server's: window.emifreeAtomicForm.namePrefixes
+    // is emifree_atomic_form_name_prefixes() (inc/atomic-form.php) — the very
+    // list the server-side "is this our form?" check uses. The browser and the
+    // server therefore recognise exactly the same forms and can never drift
+    // apart: "Emifree Contact (EN)" (post 72) and "Emifree Kontakt (DE)"
+    // (post 135).
+    //
+    // FALLBACK ONLY — the hard-coded copy below is used when the localized
+    // object is missing entirely (no localization = no script config at all).
+    // Keep it in sync with emifree_atomic_form_name_prefixes() in
+    // inc/atomic-form.php.
+    var FALLBACK_NAME_PREFIXES = ['Emifree Contact', 'Emifree Kontakt'];
     // Name *and* data-interaction-id of the field that carries the
     // source-product slug to the server.
     var QUOTE_FIELD = 'emifree_quote';
+
+    /**
+     * The form-name prefixes of "our" forms.
+     *
+     * The server-provided list (window.emifreeAtomicForm.namePrefixes) with
+     * the hard-coded fallback for the case where the localization is
+     * missing. Both name the same forms:
+     * "Emifree Contact (EN)" and "Emifree Kontakt (DE)".
+     */
+    function namePrefixes() {
+        if (Array.isArray(CFG.namePrefixes) && CFG.namePrefixes.length) {
+            return CFG.namePrefixes;
+        }
+        return FALLBACK_NAME_PREFIXES;
+    }
 
     // ----- 1. Antispam timestamp ---------------------------------------------
     function ensureTimestampField(form) {
@@ -248,11 +277,12 @@
     // ----- Boot ---------------------------------------------------------------
     function init() {
         var forms = document.querySelectorAll(FORM_SELECTOR);
+        var prefixes = namePrefixes();
         var ours = [];
         Array.prototype.forEach.call(forms, function (form) {
             var name = form.getAttribute('data-form-name') || '';
-            for (var i = 0; i < NAME_PREFIXES.length; i++) {
-                if (name.indexOf(NAME_PREFIXES[i]) === 0) {
+            for (var i = 0; i < prefixes.length; i++) {
+                if (name.indexOf(prefixes[i]) === 0) {
                     ours.push(form);
                     return;
                 }
