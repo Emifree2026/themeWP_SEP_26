@@ -25,13 +25,22 @@
  *       2. per-IP rate limit (3/hour, transient keyed by SHA-256 of the IP)
  *     The timestamp input is injected at runtime by
  *     assets/js/sections/atomic-form.js; this file only *checks* it.
- *   - There is NO source-product tracking any more. The ?quote=<slug>
- *     prefill, the hidden product / product_label fields, the slug
- *     whitelist and the subject rewrite that injected the product into
- *     the subject line have all been removed (the atomic form's e-mail
- *     action never resolved shortcodes in the subject, so the product tag
- *     needed a wp_mail filter — no product, no filter, no plumbing).
- *   - The subject is a fixed string; the visitor's name is in the body.
+ *   - Source-product tracking IS back. The product CTAs link to
+ *     /<lang>/?quote=<slug>#contact; assets/js/sections/atomic-form.js
+ *     reads the parameter, prefills the message textarea with the
+ *     starter sentence of the page language and adds a hidden
+ *     emifree_quote field that carries a data-interaction-id — the way
+ *     Elementor collects the fields it posts. The slug therefore travels
+ *     with the submission even when the visitor deletes the prefilled
+ *     text.
+ *     Server-side the slug is whitelisted against the keys of
+ *     emifree_contact_prefill_messages() and the product is added to the
+ *     e-mail: a "Source product: <label>" line in the body (through the
+ *     elementor_pro/atomic_forms/email_message filter) and the label in
+ *     the subject (through the wp_mail filter — the atomic form's
+ *     e-mail action has no subject filter).
+ *   - The subject is a fixed string plus the source product; the
+ *     visitor's name is in the body.
  *
  * @package emifree-landing
  */
@@ -41,21 +50,36 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Prefix that identifies "our" atomic contact forms.
+ * Form-name prefixes that identify "our" atomic contact forms.
  *
  * The Elementor form-name is server-side truth (it lives in the element
  * settings), so the spam checks cannot be bypassed by a bot that simply
  * omits our hidden fields — a submission without emifree_ts is rejected
  * as "ts_missing" instead.
+ *
+ * One list, one place: every check that asks "is this our form?" — the
+ * antispam guard and the ?quote= attribution — goes through it. The
+ * German form (post 135) is named "Emifree Kontakt (DE)" and is NOT in
+ * this list yet: card 1.2 adds it here (and in the matching list in
+ * assets/js/sections/atomic-form.js), which is what gives /de/ the
+ * timestamp, the timing guard and the rate limit it currently lacks.
+ *
+ * @return string[] Form-name prefixes.
  */
-const EMIFREE_ATOMIC_FORM_NAME_PREFIX = 'Emifree Contact';
+function emifree_atomic_form_name_prefixes() {
+	return array(
+		'Emifree Contact',
+	);
+}
 
 /**
- * Source of truth for the ?quote=<slug> prefill of the CLASSIC form.
+ * Source of truth for the ?quote=<slug> prefill.
  *
- * Used by the classic form only (contact.js reads
- * window.emifreeContact.prefillMessages). The Pro atomic form does not
- * do product prefill any more.
+ * One map for both forms:
+ *   - the classic form (contact.js reads window.emifreeContact.prefillMessages)
+ *   - the Pro atomic form (assets/js/sections/atomic-form.js reads
+ *     window.emifreeAtomicForm.prefillMessages, and the server whitelists
+ *     the slug against the keys of this very map)
  *
  * @return array slug => lang => array( label, message )
  */
@@ -164,9 +188,17 @@ function emifree_contact_antispam_core( $ts_raw ) {
  * @return bool
  */
 function emifree_atomic_form_is_ours( $widget_settings ) {
+	if ( ! is_array( $widget_settings ) ) {
+		return false;
+	}
 	$name = isset( $widget_settings['form-name'] ) ? (string) $widget_settings['form-name'] : '';
-	if ( 0 === strpos( $name, EMIFREE_ATOMIC_FORM_NAME_PREFIX ) ) {
-		return true;
+	if ( '' === $name ) {
+		return false;
+	}
+	foreach ( emifree_atomic_form_name_prefixes() as $prefix ) {
+		if ( 0 === strpos( $name, $prefix ) ) {
+			return true;
+		}
 	}
 
 	return false;
@@ -229,6 +261,252 @@ function emifree_atomic_form_spam_check( $spam, $form_fields, $widget_settings, 
 add_filter( 'elementor_pro/atomic_forms/spam_check', 'emifree_atomic_form_spam_check', 10, 4 );
 
 /* -------------------------------------------------------------------------
+ * Atomic form: source-product attribution (?quote=<slug>)
+ * ---------------------------------------------------------------------- */
+
+/**
+ * Sanitise a source-product slug and whitelist it.
+ *
+ * The whitelist is the key set of emifree_contact_prefill_messages() —
+ * the same map the client prefills from, so the two can never disagree
+ * about what a slug means. An unknown slug is ignored.
+ *
+ * @param mixed $raw Raw slug.
+ * @return string Slug, or '' when it is not one of ours.
+ */
+function emifree_atomic_form_quote_slug( $raw ) {
+	if ( is_array( $raw ) ) {
+		return '';
+	}
+	$slug = sanitize_key( (string) $raw );
+	if ( '' === $slug ) {
+		return '';
+	}
+	$map = emifree_contact_prefill_messages();
+
+	return isset( $map[ $slug ] ) ? $slug : '';
+}
+
+/**
+ * The source-product slug in a list of submitted fields.
+ *
+ * @param array $fields Submitted fields (id|type|label|name|value).
+ * @return string Slug, or '' when the submission carries none.
+ */
+function emifree_atomic_form_quote_slug_from_fields( $fields ) {
+	if ( ! is_array( $fields ) ) {
+		return '';
+	}
+	foreach ( $fields as $field ) {
+		if ( ! is_array( $field ) ) {
+			continue;
+		}
+		if ( 'emifree_quote' !== ( $field['name'] ?? '' ) ) {
+			continue;
+		}
+
+		return emifree_atomic_form_quote_slug( $field['value'] ?? '' );
+	}
+
+	return '';
+}
+
+/**
+ * The source-product slug in the form data the e-mail action receives.
+ *
+ * Elementor keys the form data by the field id, which is the
+ * data-interaction-id of the field — "emifree_quote" for ours.
+ *
+ * @param array $form_data Submitted fields, keyed by field id.
+ * @return string Slug, or '' when the submission carries none.
+ */
+function emifree_atomic_form_quote_slug_from_data( $form_data ) {
+	if ( ! is_array( $form_data ) || ! isset( $form_data['emifree_quote'] ) ) {
+		return '';
+	}
+
+	return emifree_atomic_form_quote_slug( $form_data['emifree_quote'] );
+}
+
+/**
+ * The source-product slug in the raw request.
+ *
+ * Fallback for the case where Elementor hands the e-mail action a
+ * different field id than the one the client used — the field *name* is
+ * the stable thing here.
+ *
+ * @return string Slug, or '' when the submission carries none.
+ */
+function emifree_atomic_form_quote_slug_from_post() {
+	if ( ! isset( $_POST['form_fields'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- the nonce is verified by the Elementor Pro controller before the actions run.
+		return '';
+	}
+	$fields = wp_unslash( $_POST['form_fields'] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- every field is sanitised in emifree_atomic_form_quote_slug().
+
+	return emifree_atomic_form_quote_slug_from_fields( $fields );
+}
+
+/**
+ * The language of the document that hosts the form.
+ *
+ * The e-mail action does not hand the document id to the message filter,
+ * but the atomic form controller posts it with every submission
+ * (post_id), so the label of the source product can be written in the
+ * language of the page the visitor filled the form on.
+ *
+ * @return string 'en' or 'de'.
+ */
+function emifree_atomic_form_mail_language() {
+	$post_id = 0;
+	if ( isset( $_POST['post_id'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- the nonce is verified by the Elementor Pro controller before the actions run.
+		$post_id = absint( wp_unslash( $_POST['post_id'] ) );
+	}
+	if ( $post_id && function_exists( 'emifree_get_post_language' ) ) {
+		$lang = emifree_get_post_language( $post_id );
+		if ( in_array( $lang, array( 'en', 'de' ), true ) ) {
+			return $lang;
+		}
+	}
+
+	return 'en';
+}
+
+/**
+ * The label of the source product, in the language of the page.
+ *
+ * @param string $slug Source-product slug.
+ * @return string Label, or '' when the slug is unknown.
+ */
+function emifree_atomic_form_quote_label( $slug ) {
+	$map = emifree_contact_prefill_messages();
+	if ( ! isset( $map[ $slug ] ) ) {
+		return '';
+	}
+	$lang = emifree_atomic_form_mail_language();
+	if ( isset( $map[ $slug ][ $lang ]['label'] ) ) {
+		return (string) $map[ $slug ][ $lang ]['label'];
+	}
+	if ( isset( $map[ $slug ]['en']['label'] ) ) {
+		return (string) $map[ $slug ]['en']['label'];
+	}
+
+	return '';
+}
+
+/**
+ * Per-request state of the mail that is about to be sent.
+ *
+ * The e-mail action resolves the body, fires the
+ * elementor_pro/atomic_forms/email_message filter and calls wp_mail()
+ * right after — so the filter that adds the product to the subject can
+ * be told which mail it is allowed to touch: the one whose body is the
+ * body we just built. Nothing else on the site is affected.
+ *
+ * @return array Reference to the state array.
+ */
+function &emifree_atomic_form_mail_state() {
+	static $state = array( 'pending' => null );
+
+	return $state;
+}
+
+/**
+ * Add the source product to the body of the atomic form e-mail.
+ *
+ * Guarded twice: the form has to be one of ours (form-name prefix) and
+ * the submission has to carry our emifree_quote field with a slug the
+ * server knows. A mail without both is returned untouched — the e-mail
+ * template itself is never touched either, so the extra field cannot
+ * show up as a raw row.
+ *
+ * @param string $message         Resolved e-mail body.
+ * @param array  $form_data       Submitted fields, keyed by field id.
+ * @param array  $widget_settings Resolved settings of the form element.
+ * @return string
+ */
+function emifree_atomic_form_email_message( $message, $form_data, $widget_settings ) {
+	if ( ! is_string( $message ) ) {
+		return $message;
+	}
+	if ( ! is_array( $form_data ) || ! is_array( $widget_settings ) ) {
+		return $message;
+	}
+	if ( ! emifree_atomic_form_is_ours( $widget_settings ) ) {
+		return $message;
+	}
+
+	$slug = emifree_atomic_form_quote_slug_from_data( $form_data );
+	if ( '' === $slug ) {
+		$slug = emifree_atomic_form_quote_slug_from_post();
+	}
+	if ( '' === $slug ) {
+		return $message;
+	}
+
+	$label = emifree_atomic_form_quote_label( $slug );
+	if ( '' === $label ) {
+		return $message;
+	}
+
+	$line    = 'Source product: ' . $label;
+	// Same default as the e-mail action itself (Email_Settings::content_type).
+	$send_as = isset( $widget_settings['email']['send-as'] ) ? $widget_settings['email']['send-as'] : 'html';
+	$is_html = ( 'html' === $send_as );
+	if ( $is_html ) {
+		$new_message = rtrim( $message ) . '<p>' . esc_html( $line ) . '</p>';
+	} else {
+		$new_message = rtrim( $message ) . "\n\n" . $line . "\n";
+	}
+
+	$state = &emifree_atomic_form_mail_state();
+	$state['pending'] = array(
+		'slug'    => $slug,
+		'label'   => $label,
+		'message' => $new_message,
+	);
+
+	return $new_message;
+}
+add_filter( 'elementor_pro/atomic_forms/email_message', 'emifree_atomic_form_email_message', 10, 3 );
+
+/**
+ * Add the source product to the subject of the atomic form e-mail.
+ *
+ * Elementor's e-mail action has no subject filter — the subject is a
+ * fixed string, it never resolved shortcodes — so wp_mail is the only
+ * lever. The filter is guarded by the pending mail state that
+ * emifree_atomic_form_email_message() leaves behind: only a mail whose
+ * body is exactly the body we built, i.e. a mail that carries one of
+ * our forms' emifree_quote field, is touched — and only once.
+ *
+ * @param array $atts wp_mail() arguments (to/subject/message/...).
+ * @return array
+ */
+function emifree_atomic_form_mail_subject( $atts ) {
+	if ( ! is_array( $atts ) ) {
+		return $atts;
+	}
+	$state   = &emifree_atomic_form_mail_state();
+	$pending = $state['pending'];
+	if ( ! is_array( $pending ) ) {
+		return $atts;
+	}
+	$message = isset( $atts['message'] ) ? (string) $atts['message'] : '';
+	if ( $message !== $pending['message'] ) {
+		return $atts;
+	}
+	$subject = isset( $atts['subject'] ) ? (string) $atts['subject'] : '';
+	if ( '' === $subject ) {
+		return $atts;
+	}
+	$atts['subject'] = $subject . ' [' . $pending['label'] . ']';
+	$state['pending'] = null;
+
+	return $atts;
+}
+add_filter( 'wp_mail', 'emifree_atomic_form_mail_subject', 10, 1 );
+
+/* -------------------------------------------------------------------------
  * Asset loading
  * ---------------------------------------------------------------------- */
 
@@ -259,7 +537,13 @@ function emifree_enqueue_atomic_form_script() {
 		'emifree-atomic-form',
 		'emifreeAtomicForm',
 		array(
-			'minSeconds' => defined( 'EMIFREE_CONTACT_MIN_SECONDS' ) ? (int) EMIFREE_CONTACT_MIN_SECONDS : 3,
+			'minSeconds'     => defined( 'EMIFREE_CONTACT_MIN_SECONDS' ) ? (int) EMIFREE_CONTACT_MIN_SECONDS : 3,
+			// The ?quote= map (slug => lang => label + starter sentence) and
+			// the language of the page. Both come from the server, so the
+			// client can only ever prefill a slug the server accepts, and
+			// it prefills the sentence of the language the visitor is on.
+			'prefillMessages' => emifree_contact_prefill_messages(),
+			'lang'            => emifree_get_lang(),
 		)
 	);
 }

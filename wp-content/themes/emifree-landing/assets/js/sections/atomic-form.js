@@ -26,9 +26,26 @@
  *     once the minimum window has passed. The server-side rule is not
  *     weakened by this.
  *
- * There is deliberately NO product prefill, NO honeypot injection and NO
- * nonce refresh here any more:
- *   - ?quote=<slug> source-product tracking has been dropped,
+ *  3. Source-product attribution (?quote=<slug>). The product pages
+ *     link to /<lang>/?quote=<slug>#contact; this helper reads the
+ *     parameter, prefills the message textarea with the starter
+ *     sentence of the page language and adds a hidden emifree_quote
+ *     field that carries the slug to the server.
+ *
+ *     The hidden field carries a data-interaction-id, the same pattern
+ *     Elementor uses to collect the fields it posts (and the same
+ *     pattern as the emifree_ts timestamp above), so the slug travels
+ *     with the submission even when the visitor deletes the prefilled
+ *     text. On the server the slug is whitelisted against the keys of
+ *     emifree_contact_prefill_messages() and the product is added to the
+ *     e-mail — see inc/atomic-form.php.
+ *
+ *     The prefill map and the language of the page are handed over by
+ *     the server (window.emifreeAtomicForm.prefillMessages / .lang), so
+ *     the client can only ever prefill a slug the server accepts, and it
+ *     prefills the sentence of the language the visitor is on.
+ *
+ * There is deliberately NO honeypot injection and NO nonce refresh here:
  *   - the honeypot was dropped (the Pro form has no honeypot field type),
  *   - the nonce-refresh endpoint was removed; the nonce is the one
  *     Elementor inlines into the page
@@ -42,7 +59,15 @@
 
     var CFG = window.emifreeAtomicForm || {};
     var FORM_SELECTOR = 'form[data-element_type="e-form"]';
-    var NAME_PREFIX = 'Emifree Contact';
+    // The form-name prefixes of "our" forms. One list, one place: the
+    // German form (post 135) is named "Emifree Kontakt (DE)" and is NOT
+    // in this list yet — card 1.2 adds it here and in the matching list
+    // in inc/atomic-form.php, which is what gives /de/ the timestamp,
+    // the timing guard and the rate limit it currently lacks.
+    var NAME_PREFIXES = ['Emifree Contact'];
+    // Name *and* data-interaction-id of the field that carries the
+    // source-product slug to the server.
+    var QUOTE_FIELD = 'emifree_quote';
 
     // ----- 1. Antispam timestamp ---------------------------------------------
     function ensureTimestampField(form) {
@@ -152,20 +177,99 @@
         }, true);
     }
 
+    // ----- 3. Source-product attribution (?quote=<slug>) --------------------
+    /**
+     * The slug of the ?quote=<slug> parameter, or '' when there is none.
+     */
+    function quoteSlug() {
+        var slug = '';
+        try {
+            slug = new URL(window.location.href).searchParams.get('quote') || '';
+        } catch (e) {
+            slug = '';
+        }
+        return String(slug).trim().toLowerCase();
+    }
+
+    /**
+     * The prefill entry of a slug: { label, message } in the language of
+     * the page. Only a slug the server knows (one of the keys of the
+     * localized map) has an entry — an unknown slug is ignored, exactly
+     * like on the server.
+     */
+    function quoteEntry(slug) {
+        var map = CFG.prefillMessages;
+        if (!slug || !map || !map[slug]) {
+            return null;
+        }
+        var lang = (CFG.lang === 'de') ? 'de' : 'en';
+        var entry = map[slug][lang] || map[slug].en;
+        if (!entry || !entry.message) {
+            return null;
+        }
+        return entry;
+    }
+
+    /**
+     * The hidden field that carries the slug to the server.
+     *
+     * It carries a data-interaction-id, which is how Elementor's atomic
+     * form handler collects the fields it posts — the same pattern as
+     * the emifree_ts timestamp.
+     */
+    function ensureQuoteField(form, slug) {
+        var field = form.querySelector('input[data-interaction-id="' + QUOTE_FIELD + '"]');
+        if (!field) {
+            field = document.createElement('input');
+            field.type = 'hidden';
+            field.name = QUOTE_FIELD;
+            field.setAttribute('data-interaction-id', QUOTE_FIELD);
+            form.appendChild(field);
+        }
+        field.value = slug;
+        return field;
+    }
+
+    /**
+     * Prefill the message textarea — but only when it is empty, so a
+     * visitor who already wrote something never loses it.
+     */
+    function prefillMessage(form, entry) {
+        var textarea = form.querySelector('textarea[name="message"]') || form.querySelector('textarea');
+        if (!textarea) {
+            return;
+        }
+        if (textarea.value && textarea.value.trim() !== '') {
+            return;
+        }
+        textarea.value = entry.message;
+    }
+
     // ----- Boot ---------------------------------------------------------------
     function init() {
         var forms = document.querySelectorAll(FORM_SELECTOR);
         var ours = [];
         Array.prototype.forEach.call(forms, function (form) {
             var name = form.getAttribute('data-form-name') || '';
-            if (name.indexOf(NAME_PREFIX) === 0) {
-                ours.push(form);
+            for (var i = 0; i < NAME_PREFIXES.length; i++) {
+                if (name.indexOf(NAME_PREFIXES[i]) === 0) {
+                    ours.push(form);
+                    return;
+                }
             }
         });
+
+        var slug = quoteSlug();
+        var entry = slug ? quoteEntry(slug) : null;
 
         ours.forEach(function (form) {
             var ts = ensureTimestampField(form);
             installTimingGuard(form, ts);
+            if (!entry) {
+                return;
+            }
+            ensureQuoteField(form, slug);
+            prefillMessage(form, entry);
         });
     }
 
