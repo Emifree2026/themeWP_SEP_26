@@ -58,17 +58,25 @@ if ( ! defined( 'ABSPATH' ) ) {
  * as "ts_missing" instead.
  *
  * One list, one place: every check that asks "is this our form?" — the
- * antispam guard and the ?quote= attribution — goes through it. The
- * German form (post 135) is named "Emifree Kontakt (DE)" and is NOT in
- * this list yet: card 1.2 adds it here (and in the matching list in
- * assets/js/sections/atomic-form.js), which is what gives /de/ the
- * timestamp, the timing guard and the rate limit it currently lacks.
+ * antispam guard and the ?quote= attribution — goes through it, and the
+ * very same list is handed to the client (emifreeAtomicForm.namePrefixes,
+ * see emifree_enqueue_atomic_form_script() below), so the browser and
+ * the server can never disagree about which forms are ours.
+ *
+ * Both language variants of the landing page are in it:
+ *   - "Emifree Contact (EN)" — the English form on post 72
+ *   - "Emifree Kontakt (DE)" — the German form on post 135
+ * The German form was missing from this list, which left /de/ without the
+ * timestamp, without the timing guard and without the rate limit (card
+ * 1.2). The Elementor documents themselves are untouched — the names
+ * above are read from the live form settings.
  *
  * @return string[] Form-name prefixes.
  */
 function emifree_atomic_form_name_prefixes() {
 	return array(
 		'Emifree Contact',
+		'Emifree Kontakt',
 	);
 }
 
@@ -538,6 +546,11 @@ function emifree_enqueue_atomic_form_script() {
 		'emifreeAtomicForm',
 		array(
 			'minSeconds'     => defined( 'EMIFREE_CONTACT_MIN_SECONDS' ) ? (int) EMIFREE_CONTACT_MIN_SECONDS : 3,
+			// The form-name prefixes of "our" forms — the very list the
+			// server-side "is this our form?" check uses
+			// (emifree_atomic_form_name_prefixes()), so the client and the
+			// server can never drift apart.
+			'namePrefixes'    => emifree_atomic_form_name_prefixes(),
 			// The ?quote= map (slug => lang => label + starter sentence) and
 			// the language of the page. Both come from the server, so the
 			// client can only ever prefill a slug the server accepts, and
