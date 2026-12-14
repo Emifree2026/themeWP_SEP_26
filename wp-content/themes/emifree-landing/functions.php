@@ -213,6 +213,16 @@ require_once get_template_directory() . '/inc/translations.php';
 // See inc/elementor-product-docs.php.
 require_once get_template_directory() . '/inc/elementor-product-docs.php';
 
+	// The Elementor landing documents behind /en/ and /de/. The landing
+	// page is served from a WordPress page that carries an Elementor
+	// document (one per language, linked as translation twins); this
+	// module resolves the document for a route, makes sure its
+	// stylesheet is enqueued (Elementor skips that on a non-singular
+	// request) and renders it — with the PHP landing page as the
+	// fallback for a language that has no document yet.
+	// See inc/elementor-landing-docs.php.
+	require_once get_template_directory() . '/inc/elementor-landing-docs.php';
+
 // Server side of the Elementor Pro (atomic) contact form: the Tier-1
 // antispam checks re-implemented on the Pro path, the subject-line
 // resolution Elementor Pro does not do, and the runtime nonce refresh
@@ -893,6 +903,19 @@ add_filter( 'query_vars', 'emifree_register_homepage_lang_query_var' );
  * routes. Cookie-based language detection inside the templates
  * picks the right strings regardless, the dispatcher only picks
  * the template file.
+ *
+ * Three targets, in order of preference:
+ *
+ *   1. front-page-elementor.php — the Elementor document for that
+ *      language (see inc/elementor-landing-docs.php). This is the
+ *      migrated landing page: the editor changes the text and the
+ *      images in Elementor, the route serves the document.
+ *   2. front-page-de.php / front-page.php — the PHP landing page.
+ *      The fallback for a language that has no Elementor document yet
+ *      (a half-migrated site, a fresh install that has not been
+ *      seeded). The PHP page stays in the repository on purpose: it is
+ *      the reference the Elementor document is built from, and the
+ *      safety net when the document is missing.
  */
 function emifree_route_homepage_lang_template() {
 	$emifree_lang = get_query_var( 'emifree_homepage_lang' );
@@ -903,6 +926,15 @@ function emifree_route_homepage_lang_template() {
 	} else {
 		return;
 	}
+
+	// The Elementor document wins when the language has one.
+	if ( function_exists( 'emifree_landing_document_id' ) && emifree_landing_document_id( $emifree_lang ) ) {
+		$emifree_elementor = locate_template( 'front-page-elementor.php' );
+		if ( $emifree_elementor ) {
+			$emifree_target = $emifree_elementor;
+		}
+	}
+
 	if ( ! $emifree_target ) {
 		// Fall back to whatever the active front-page.php is so the
 		// route serves content rather than 404'ing, better than a
@@ -921,31 +953,24 @@ add_action( 'template_redirect', 'emifree_route_homepage_lang_template' );
 /**
  * Language-aware Header dispatcher.
  *
- * When the active language is German (emifree_lang cookie = 'de'),
- * every page that loads header.php via get_header() should instead
- * load header-de.php. We do this at template_include time by mapping
- * the resolved template to the German sibling.
+ * German pages must load header-de.php (the German twin of header.php)
+ * instead of header.php.
  *
- * This avoids needing to modify every page template to call
- * get_header('de'), the dispatcher does it once, globally.
+ * The swap lives at the top of header.php itself, not here: get_header()
+ * resolves the header through locate_template(), and locate_template()
+ * does NOT apply the template_include filter — that filter only ever
+ * sees the MAIN template. A template_include filter therefore can never
+ * swap the header; the earlier version of this function was a no-op
+ * that would, if it had ever fired, have replaced the whole page with
+ * the header markup.
+ *
+ * header.php now includes header-de.php when emifree_get_lang() is
+ * 'de', which is URL-prefix aware — every German route gets the German
+ * header, whichever template renders it.
  *
  * Note: header-de.php is provided by the user (data file mirror of
  * header.php with German strings).
  */
-function emifree_route_de_header_template( $template ) {
-	if ( 'de' !== emifree_get_lang() ) {
-		return $template;
-	}
-	// Only swap for the active theme's header.php (not third-party
-	// plugin templates). The basename check handles that.
-	$emifree_base = basename( $template );
-	if ( 'header.php' !== $emifree_base ) {
-		return $template;
-	}
-	$emifree_de_header = locate_template( 'header-de.php' );
-	return $emifree_de_header ? $emifree_de_header : $template;
-}
-add_filter( 'template_include', 'emifree_route_de_header_template' );
 
 /**
  * Legacy URL redirect, old WPML permalinks and the old site's

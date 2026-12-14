@@ -12,9 +12,33 @@
  *    (loaded when the header is present).
  *  - Mobile menu toggle + language selector dropdown are vanilla JS in the
  *    same per-section file. No React state.
+ *
+ * German pages load header-de.php instead of this file — see the language
+ * swap at the top of this file.
  */
 
 require_once get_template_directory() . '/inc/nav.php';
+
+// ----- German header swap -------------------------------------------------
+//
+// header-de.php is this file's German twin: the same markup with German
+// strings (the logo points to /de/ so a German visitor is not bounced
+// through the / → /de/ redirect, "Language" becomes "Sprache", the aria
+// labels are translated).
+//
+// The swap lives HERE, not in a template_include filter: get_header()
+// resolves to header.php through locate_template(), and locate_template()
+// does not apply template_include — that filter only ever sees the MAIN
+// template. A filter could therefore never swap the header.
+//
+// emifree_get_lang() is URL-prefix aware, so /de/… pages get the German
+// header no matter which template renders them (landing page, product
+// pages, knowledge pages, legal pages).
+$emifree_header_de = get_template_directory() . '/header-de.php';
+if ( 'de' === emifree_get_lang() && file_exists( $emifree_header_de ) ) {
+	require $emifree_header_de;
+	return;
+}
 ?><!DOCTYPE html>
 <html <?php language_attributes(); ?>>
 <head>
