@@ -178,6 +178,37 @@ function emifree_enqueue_landing_elementor_styles() {
 add_action( 'wp_enqueue_scripts', 'emifree_enqueue_landing_elementor_styles', 10 );
 
 /**
+ * Enqueue the landing document's scripts.
+ *
+ * The Applications section's cards are a DISCLOSURE: the classic opens the
+ * description on hover, and on a phone on tap, because its card is an
+ * `<article tabindex="0">`. An atomic container cannot be given a tabindex,
+ * so the script gives the card the classic's focusability and toggles the
+ * same custom properties the hover rule sets.
+ *
+ * @return void
+ */
+function emifree_enqueue_landing_elementor_scripts() {
+	if ( is_admin() ) {
+		return;
+	}
+
+	$lang = emifree_current_homepage_lang();
+	if ( ! $lang ) {
+		return;
+	}
+
+	wp_enqueue_script(
+		'emifree-landing-applications',
+		get_template_directory_uri() . '/assets/js/sections/applications.js',
+		array(),
+		EMIFREE_THEME_VERSION,
+		true
+	);
+}
+add_action( 'wp_enqueue_scripts', 'emifree_enqueue_landing_elementor_scripts', 10 );
+
+/**
  * Render the body of a landing page.
  *
  * Renders the Elementor document when there is one, and reports false

@@ -38,3 +38,38 @@
 #knowledge-title span {
     color: #1d4ed8;
 }
+
+/* ----- The hero's scroll cue ----- */
+
+/*
+ * The classic bounces the arrow so the visitor knows there is more page
+ * below. A keyframes animation is not something the atomic style
+ * converter can express — it accepts declarations and `&:hover` /
+ * `&:focus` / `&:active` blocks, and nothing else — so the animation
+ * lives here and the builder sets everything else on the element.
+ *
+ * The classic's rule is
+ *
+ *     #hero .emifree-scroll-cue-arrow {
+ *         animation: emifree-scroll-cue-bounce 2.2s ease-in-out infinite;
+ *     }
+ *
+ * and the same is true here, minus the class the classic's markup needs:
+ * the cue carries the `_cssid` `hero-scroll-cue`, and the arrow is its
+ * only child.
+ */
+@keyframes emifree-scroll-cue-bounce {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(6px); }
+}
+
+#hero-scroll-cue svg {
+    animation: emifree-scroll-cue-bounce 2.2s ease-in-out infinite;
+}
+
+/* Visitors who ask for reduced motion get a still arrow. */
+@media (prefers-reduced-motion: reduce) {
+    #hero-scroll-cue svg {
+        animation: none;
+    }
+}
