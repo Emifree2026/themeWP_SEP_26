@@ -1,0 +1,40 @@
+/**
+ * Landing page — the states the Elementor document cannot express.
+ *
+ * WHY THIS FILE EXISTS
+ * --------------------
+ * Elementor 4.3.5's atomic style converter understands PSEUDO-CLASS
+ * states only:
+ *
+ *   & :hover            →  .elementor .e-<hash>:hover          ✓ a real rule
+ *   & a { … }           →  written into the rule body verbatim   ✗ discarded
+ *   & span { … }        →  written into the rule body verbatim   ✗ discarded
+ *
+ * The landing section headings carry an ACCENT WORD — "Resources &
+ * Knowledge", "Choose the Right Filtration Technology for Your Process" —
+ * and the classic theme colours that word blue with a class on a span
+ * INSIDE the heading:
+ *
+ *   <h2>Resources & <span class="text-blue-700">Knowledge</span></h2>
+ *
+ * The atomic editor cannot reproduce that: the heading's title is a plain
+ * string of inline HTML, and its sanitizer keeps only a fixed set of tags
+ * with a fixed set of attributes — no `style`, so the colour cannot travel
+ * with the markup — and a nested selector in the widget's own style string
+ * is rejected outright ("Unsupported nested selector").
+ *
+ * So the accent word is marked in the markup with the heading's `_cssid`
+ * (which the atomic editor renders as the element's DOM id) and coloured
+ * from here.
+ *
+ * The rules are scoped to the two headings that carry an accent word, so
+ * they can never reach another heading on the page.
+ */
+
+#technology-title span {
+    color: #1d4ed8;
+}
+
+#knowledge-title span {
+    color: #1d4ed8;
+}

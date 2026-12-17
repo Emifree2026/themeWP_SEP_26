@@ -165,6 +165,15 @@ function emifree_enqueue_landing_elementor_styles() {
 
 	// Elementor skipped this one because the request is not singular.
 	\Elementor\Plugin::instance()->frontend->enqueue_styles();
+
+	// The states the atomic style converter cannot express — the accent
+	// word in the section headings. See assets/css/landing-elementor.css.
+	wp_enqueue_style(
+		'emifree-landing-elementor',
+		get_template_directory_uri() . '/assets/css/landing-elementor.css',
+		array(),
+		EMIFREE_THEME_VERSION
+	);
 }
 add_action( 'wp_enqueue_scripts', 'emifree_enqueue_landing_elementor_styles', 10 );
 
