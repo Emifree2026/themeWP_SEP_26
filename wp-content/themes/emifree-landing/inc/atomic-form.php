@@ -371,7 +371,7 @@ function emifree_atomic_form_mail_language() {
 	}
 	if ( $post_id && function_exists( 'emifree_get_post_language' ) ) {
 		$lang = emifree_get_post_language( $post_id );
-		if ( in_array( $lang, array( 'en', 'de' ), true ) ) {
+		if ( in_array( $lang, array( 'en', 'de', 'es' ), true ) ) {
 			return $lang;
 		}
 	}

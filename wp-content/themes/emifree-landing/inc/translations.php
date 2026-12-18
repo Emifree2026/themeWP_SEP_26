@@ -111,7 +111,7 @@ add_action( 'init', 'emifree_register_translation_meta' );
  */
 function emifree_get_post_language( $post_id ) {
 	$emifree_lang = strtolower( (string) get_post_meta( (int) $post_id, 'emifree_language', true ) );
-	return in_array( $emifree_lang, array( 'en', 'de' ), true ) ? $emifree_lang : '';
+	return in_array( $emifree_lang, array( 'en', 'de', 'es' ), true ) ? $emifree_lang : '';
 }
 
 /**
