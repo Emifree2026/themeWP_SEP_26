@@ -125,6 +125,64 @@
     padding-bottom: 96px;
 }
 
+/*
+ * The classic wraps the section's content in a CONTAINER:
+ *
+ *   <section id="products" class="py-12 md:py-24 bg-slate-50">
+ *     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+ *       <div class="text-center mb-12">…</div>
+ *       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">…</div>
+ *
+ * The clone has no inner container: the section's children are the header
+ * and the grid, and both are full-bleed. That matters because the CARD is
+ * 4:5 — its height follows its width — so an uncapped grid grows with the
+ * window: 1198px tall on a 1920 screen, against the classic's 872px.
+ *
+ * So each child carries the classic's container: capped at 1280px (the
+ * classic's max-w-7xl), centred, with the classic's side padding.
+ */
+#products > .e-flexbox-base,
+#products > .e-grid-base {
+    max-width: 1280px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 16px;
+    padding-right: 16px;
+}
+
+@media (min-width: 640px) {
+    #products > .e-flexbox-base,
+    #products > .e-grid-base {
+        padding-left: 24px;
+        padding-right: 24px;
+    }
+}
+
+@media (min-width: 1024px) {
+    #products > .e-flexbox-base,
+    #products > .e-grid-base {
+        padding-left: 32px;
+        padding-right: 32px;
+    }
+}
+
+/*
+ * The classic's header is a plain div — no padding — and its lead <p> has no
+ * margin of its own: the wrapper's mb-12 is the only gap under the text.
+ * The clone adds the atomic base class's 10px of padding to the header AND
+ * to the grid, and its lead carries a second 48px margin, so the gap under
+ * the text was 96px where the classic has 48.
+ */
+#products > .e-flexbox-base,
+#products > .e-grid-base {
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+#products > .e-flexbox-base > .e-paragraph-base {
+    margin-bottom: 0;
+}
+
 /* ----- Every landing section carries the classic's own padding ----- */
 
 /*
@@ -146,6 +204,12 @@
     padding-bottom: 96px;
 }
 
+/* The classic's applications grid is a plain div inside the container. */
+#applications > .e-grid-base {
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
 #technology {
     padding-top: 40px;
     padding-bottom: 64px;
@@ -158,6 +222,24 @@
 
 #contact .e-flexbox-base {
     padding: 0;
+}
+
+/*
+ * The classic puts 40px between the contact header and the two columns
+ * (the header's mb-10). The clone's inner flexbox uses a 64px gap.
+ */
+#contact > .e-flexbox-base {
+    gap: 40px;
+}
+
+/*
+ * The classic's form card is `p-8` — 32px of padding. The clone's card has
+ * 40px. The card is the one that holds the form, which is why the rule
+ * cannot simply be `padding: 32px` on every block in the section: the info
+ * cards are `p-6` (24px) in the classic.
+ */
+#contact .e-div-block-base:has(> .e-form-base) {
+    padding: 32px;
 }
 
 #contact .e-form-base {
