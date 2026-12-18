@@ -55,11 +55,13 @@ if ( 'de' === emifree_get_lang() && file_exists( $emifree_header_de ) ) {
 		<div class="flex items-center justify-between h-16">
 
 			<!-- Dual logo (logo.png wordmark + emilogo.png), matches the
-			     baseline React Header's setup. The logo points to the
-			     explicit English homepage (/en/) so English users don't
-			     trigger the / → /de/ 301 redirect on every logo click. -->
+			     baseline React Header's setup. The logo points at the
+			     homepage of the CURRENT language (/en/, /de/, /es/) so a
+			     visitor never triggers the / → /de/ 301 redirect on
+			     every logo click, and so a Spanish visitor stays in the
+			     Spanish tree. -->
 			<div id="emifree-header-logo" class="flex-shrink-0 flex items-center gap-3">
-				<a href="<?php echo esc_url( home_url( '/en/' ) ); ?>" aria-label="Emifree, back to home">
+				<a href="<?php echo esc_url( home_url( '/' . emifree_get_lang() . '/' ) ); ?>" aria-label="Emifree, back to home">
 					<img
 						src="<?php echo esc_url( get_template_directory_uri() . '/assets/logo.png' ); ?>"
 						alt="Emifree"
@@ -68,7 +70,7 @@ if ( 'de' === emifree_get_lang() && file_exists( $emifree_header_de ) ) {
 						height="40"
 					>
 				</a>
-				<a href="<?php echo esc_url( home_url( '/en/' ) ); ?>" aria-label="Emifree, back to home">
+				<a href="<?php echo esc_url( home_url( '/' . emifree_get_lang() . '/' ) ); ?>" aria-label="Emifree, back to home">
 					<img
 						src="<?php echo esc_url( get_template_directory_uri() . '/assets/emilogo.png' ); ?>"
 						alt="Emifree"
@@ -147,6 +149,7 @@ if ( 'de' === emifree_get_lang() && file_exists( $emifree_header_de ) ) {
 						$emifree_languages = array(
 							array( 'code' => 'EN', 'name' => 'English' ),
 							array( 'code' => 'DE', 'name' => 'Deutsch' ),
+							array( 'code' => 'ES', 'name' => 'Español' ),
 						);
 						$emifree_current_lang = strtolower( emifree_get_lang() );
 						foreach ( $emifree_languages as $emifree_lang ) :
@@ -211,9 +214,8 @@ if ( 'de' === emifree_get_lang() && file_exists( $emifree_header_de ) ) {
 				</span>
 			</a>
 
-			<?php /* Language pills inside the mobile menu (DE + EN only for the
-			     first rollout; ES/FR return when i18n routing lands). Tap
-			     target ≥ 44px. The active language is highlighted. */ ?>
+			<?php /* Language pills inside the mobile menu. Tap target ≥ 44px.
+			     The active language is highlighted. */ ?>
 			<div class="pt-4 mt-2 border-t border-slate-100">
 				<div class="flex items-center gap-2">
 					<span class="text-xs font-semibold text-zinc-500 uppercase tracking-wide mr-1">Language</span>
@@ -221,6 +223,7 @@ if ( 'de' === emifree_get_lang() && file_exists( $emifree_header_de ) ) {
 					$emifree_mobile_langs = array(
 						array( 'code' => 'EN', 'label' => 'EN' ),
 						array( 'code' => 'DE', 'label' => 'DE' ),
+						array( 'code' => 'ES', 'label' => 'ES' ),
 					);
 					foreach ( $emifree_mobile_langs as $emifree_ml ) :
 						// Use emifree_get_lang() (URL-based detection)

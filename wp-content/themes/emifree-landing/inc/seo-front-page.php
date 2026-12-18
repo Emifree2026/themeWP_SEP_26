@@ -70,7 +70,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @param string $emifree_lang 'en' or 'de'.
  */
 function emifree_seo_front_page( $emifree_lang = 'en' ) {
-	$emifree_lang = ( 'de' === $emifree_lang ) ? 'de' : 'en';
+	$emifree_lang = in_array( $emifree_lang, array( 'de', 'es' ), true ) ? $emifree_lang : 'en';
 
 	$emifree_strings = emifree_seo_front_page_strings( $emifree_lang );
 	$emifree_schemas = emifree_seo_front_page_schemas( $emifree_lang );
@@ -117,13 +117,22 @@ function emifree_seo_front_page( $emifree_lang = 'en' ) {
 			// Canonical.
 			echo '<link rel="canonical" href="' . esc_attr( $s['url'] ) . "\">\n";
 
-			// hreflang, emit self + sibling + x-default. The spec
-			// (Google's "Localized versions" docs) requires all three
-			// on each page; the x-default points at the canonical
-			// default-locale URL, which is /en/ for this site.
+			// hreflang, emit self + every alternate + x-default. The spec
+			// (Google's "Localized versions" docs) requires every member
+			// of the cluster on each page; the x-default points at the
+			// canonical default-locale URL, which is /en/ for this site.
+			//
+			// The cluster is the three languages plus the Spanish regional
+			// variants, and it is the SAME list on every page — a page
+			// that declares an alternate must be reciprocated by it.
 			echo '<link rel="alternate" hreflang="x-default" href="' . esc_attr( $s['hreflang_x_default'] ) . "\">\n";
 			echo '<link rel="alternate" hreflang="' . esc_attr( $s['hreflang_self_lang'] ) . '" href="' . esc_attr( $s['hreflang_self_href'] ) . "\">\n";
-			echo '<link rel="alternate" hreflang="' . esc_attr( $s['hreflang_alt_lang'] ) . '" href="' . esc_attr( $s['hreflang_alt_href'] ) . "\">\n";
+			foreach ( (array) $s['hreflang_alternates'] as $emifree_alt_lang => $emifree_alt_href ) {
+				if ( $emifree_alt_lang === $s['hreflang_self_lang'] ) {
+					continue;
+				}
+				echo '<link rel="alternate" hreflang="' . esc_attr( $emifree_alt_lang ) . '" href="' . esc_attr( $emifree_alt_href ) . "\">\n";
+			}
 
 			// JSON-LD schemas, one <script id="..."> per schema so
 			// the Rich Results Test can target each one individually.
@@ -159,9 +168,45 @@ function emifree_seo_front_page( $emifree_lang = 'en' ) {
  * @return array<string,string>
  */
 function emifree_seo_front_page_strings( $emifree_lang ) {
+	// The Spanish tree serves the whole Spanish-speaking world, so the
+	// cluster lists the four regional variants next to the generic 'es'.
+	// Every page in the cluster (EN, DE and ES) carries the same list, as
+	// Google's "Localized versions" guidance requires — a page that
+	// declares an alternate must be reciprocated by the alternate.
+	$emifree_es_alternates = array(
+		'es-ES'  => home_url( '/es/' ),
+		'es-419' => home_url( '/es/' ),
+		'es-MX'  => home_url( '/es/' ),
+		'es-AR'  => home_url( '/es/' ),
+	);
+
+	if ( 'es' === $emifree_lang ) {
+		$emifree_url  = home_url( '/es/' );
+		$emifree_xdef = home_url( '/en/' );
+
+		return array(
+			'title'                 => 'Emifree, Filtración de aire con poco mantenimiento',
+			'description'           => 'Filtración de aire industrial con poco mantenimiento para mecanizado CNC, rectificado y metalistería. Autolimpieza, sin cambio de cartuchos, separación HEPA. Con la confianza de Mercedes-Benz, BMW y Siemens.',
+			'url'                   => $emifree_url,
+			'image'                 => get_template_directory_uri() . '/assets/emilogo.png',
+			'image_alt'             => 'Emifree, filtración de aire industrial',
+			'og_locale'             => 'es_ES',
+			'og_locale_alt'         => 'en_US',
+			'hreflang_self_lang'    => 'es',
+			'hreflang_self_href'    => $emifree_url,
+			'hreflang_alternates'   => array_merge(
+				array(
+					'en' => home_url( '/en/' ),
+					'de' => home_url( '/de/' ),
+				),
+				$emifree_es_alternates
+			),
+			'hreflang_x_default'    => $emifree_xdef,
+		);
+	}
+
 	if ( 'de' === $emifree_lang ) {
 		$emifree_url  = home_url( '/de/' );
-		$emifree_alt  = home_url( '/en/' );
 		$emifree_xdef = home_url( '/en/' );
 
 		return array(
@@ -174,14 +219,18 @@ function emifree_seo_front_page_strings( $emifree_lang ) {
 			'og_locale_alt'         => 'en_US',
 			'hreflang_self_lang'    => 'de',
 			'hreflang_self_href'    => $emifree_url,
-			'hreflang_alt_lang'     => 'en',
-			'hreflang_alt_href'     => $emifree_alt,
+			'hreflang_alternates'   => array_merge(
+				array(
+					'en' => home_url( '/en/' ),
+					'es' => home_url( '/es/' ),
+				),
+				$emifree_es_alternates
+			),
 			'hreflang_x_default'    => $emifree_xdef,
 		);
 	}
 
 	$emifree_url  = home_url( '/en/' );
-	$emifree_alt  = home_url( '/de/' );
 	$emifree_xdef = home_url( '/en/' );
 
 	return array(
@@ -194,8 +243,13 @@ function emifree_seo_front_page_strings( $emifree_lang ) {
 		'og_locale_alt'         => 'de_DE',
 		'hreflang_self_lang'    => 'en',
 		'hreflang_self_href'    => $emifree_url,
-		'hreflang_alt_lang'     => 'de',
-		'hreflang_alt_href'     => $emifree_alt,
+		'hreflang_alternates'   => array_merge(
+			array(
+				'de' => home_url( '/de/' ),
+				'es' => home_url( '/es/' ),
+			),
+			$emifree_es_alternates
+		),
 		'hreflang_x_default'    => $emifree_xdef,
 	);
 }
@@ -276,6 +330,59 @@ function emifree_seo_front_page_schemas( $emifree_lang ) {
 			'dust' => array(
 				'name'        => 'Staubfiltration (Emifree ECO Air Cleaner, Staub)',
 				'description' => 'Hocheffiziente Staubabscheidung für trockene Prozesse. Patronen- und Schlauchfilterkonfigurationen, Jet-Pulse-Abreinigung, optionaler ATEX-Explosionsschutz.',
+				'image'       => $emifree_dir . 'Coming Soon.webp',
+				'sku'         => 'emifree-dust',
+			),
+		);
+	} elseif ( 'es' === $emifree_lang ) {
+		// The classic has no Spanish branch here — its Spanish landing page
+		// falls through to the English schemas, which declare the ENGLISH
+		// URL and inLanguage on a Spanish page. The URL and the language
+		// are facts, so they are corrected here; the product copy stays
+		// the classic's, because the classic has no Spanish product
+		// descriptions to copy.
+		$emifree_org = array(
+			'@id'           => $emifree_org_id,
+			'@type'         => 'Organization',
+			'name'          => 'Emifree GmbH',
+			'alternateName' => 'Emifree',
+			'url'           => home_url( '/es/' ),
+			'logo'          => $emifree_image,
+			'description'   => 'Filtración de aire industrial con poco mantenimiento para mecanizado CNC, rectificado y metalistería. Autolimpieza, sin cambio de cartuchos, separación HEPA. Con la confianza de Mercedes-Benz, BMW y Siemens.',
+			'email'         => 'info@emifree.com',
+			'telephone'     => '+49-30-76283520',
+			'areaServed'    => array(
+				'@type' => 'Country',
+				'name'  => array( 'DE', 'AT', 'CH' ),
+			),
+			'sameAs'        => array(),
+		);
+
+		$emifree_web = array(
+			'@id'        => $emifree_web_id,
+			'@type'      => 'WebSite',
+			'name'       => 'Emifree',
+			'url'        => home_url( '/es/' ),
+			'inLanguage' => array( 'es-ES', 'en-US' ),
+			'publisher'  => array( '@id' => $emifree_org_id ),
+		);
+
+		$emifree_products_data = array(
+			'mechanical' => array(
+				'name'        => 'Mechanical Filtration (Emifree ECO Air Cleaner, Mechanical)',
+				'description' => 'Industrial-strength oil mist and dust extraction using centrifugal separation. Up to 2,750 m³/hr airflow, optional HEPA post-filter, self-cleaning spray nozzles.',
+				'image'       => $emifree_dir . 'fotom1.webp',
+				'sku'         => 'emifree-mechanical',
+			),
+			'electrostatic' => array(
+				'name'        => 'Electrostatic Filtration (Emifree ECO Air Cleaner, Electrostatic)',
+				'description' => 'Corona-discharge technology for sub-micron particles, smoke, and industrial odors. Industry 4.0 ready with Siemens Touch-Panel and PROFINET/PROFIBUS connectivity.',
+				'image'       => $emifree_dir . 'fotoe1.webp',
+				'sku'         => 'emifree-electrostatic',
+			),
+			'dust' => array(
+				'name'        => 'Dust Filtration (Emifree ECO Air Cleaner, Dust)',
+				'description' => 'High-efficiency dust collection for dry processes. Cartridge and baghouse configurations, pulse-jet cleaning, optional ATEX explosion protection.',
 				'image'       => $emifree_dir . 'Coming Soon.webp',
 				'sku'         => 'emifree-dust',
 			),

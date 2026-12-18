@@ -311,6 +311,9 @@ function emifree_route_language() {
 	if ( '/de' === $emifree_uri || 0 === strpos( $emifree_uri, '/de/' ) ) {
 		return 'de';
 	}
+	if ( '/es' === $emifree_uri || 0 === strpos( $emifree_uri, '/es/' ) ) {
+		return 'es';
+	}
 	if ( '/en' === $emifree_uri || 0 === strpos( $emifree_uri, '/en/' ) ) {
 		return 'en';
 	}
@@ -318,7 +321,7 @@ function emifree_route_language() {
 		$emifree_post_id = get_queried_object_id();
 		if ( $emifree_post_id ) {
 			$emifree_page_lang = emifree_get_post_language( $emifree_post_id );
-			if ( 'de' === $emifree_page_lang || 'en' === $emifree_page_lang ) {
+			if ( 'de' === $emifree_page_lang || 'en' === $emifree_page_lang || 'es' === $emifree_page_lang ) {
 				return $emifree_page_lang;
 			}
 		}
@@ -350,7 +353,7 @@ function emifree_get_lang() {
 		return 'en';
 	}
 	$emifree_raw = strtolower( sanitize_text_field( wp_unslash( $_COOKIE['emifree_lang'] ) ) );
-	return in_array( $emifree_raw, array( 'en', 'de' ), true ) ? $emifree_raw : 'en';
+	return in_array( $emifree_raw, array( 'en', 'de', 'es' ), true ) ? $emifree_raw : 'en';
 }
 
 /**
@@ -962,6 +965,11 @@ function emifree_register_homepage_lang_route() {
 		'index.php?emifree_homepage_lang=en',
 		'top'
 	);
+	add_rewrite_rule(
+		'^es/?$',
+		'index.php?emifree_homepage_lang=es',
+		'top'
+	);
 }
 add_action( 'init', 'emifree_register_homepage_lang_route' );
 
@@ -1495,9 +1503,16 @@ function emifree_maybe_redirect_home_to_de() {
 	if ( ! in_array( rtrim( (string) $emifree_path, '/' ), $emifree_allowlist, true ) ) {
 		return;
 	}
-	// Don't redirect English users (cookie opt-in).
-	if ( isset( $_COOKIE['emifree_lang'] ) && 'en' === strtolower( sanitize_text_field( wp_unslash( $_COOKIE['emifree_lang'] ) ) ) ) {
-		return;
+	// Don't redirect users who have opted into another language (cookie
+	// opt-in). The classic decides the bare homepage's language from this
+	// cookie first and from the browser's Accept-Language header second;
+	// this line still sends everyone else to /de/, which is a known
+	// difference — see the framework note on the homepage redirect.
+	if ( isset( $_COOKIE['emifree_lang'] ) ) {
+		$emifree_cookie_lang = strtolower( sanitize_text_field( wp_unslash( $_COOKIE['emifree_lang'] ) ) );
+		if ( 'en' === $emifree_cookie_lang || 'es' === $emifree_cookie_lang ) {
+			return;
+		}
 	}
 	wp_safe_redirect( home_url( '/de/' ), 301 );
 	exit;

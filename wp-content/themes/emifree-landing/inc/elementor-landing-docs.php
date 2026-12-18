@@ -56,7 +56,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return int Elementor document (post) ID, or 0.
  */
 function emifree_landing_document_id( $lang ) {
-	$lang = ( 'de' === $lang ) ? 'de' : 'en';
+	$lang = in_array( $lang, array( 'en', 'de', 'es' ), true ) ? $lang : 'en';
 	$id   = 0;
 
 	$option_id = (int) get_option( 'emifree_landing_document_' . $lang, 0 );
@@ -112,7 +112,7 @@ function emifree_landing_document_is_usable( $post_id, $lang ) {
  */
 function emifree_current_homepage_lang() {
 	$lang = (string) get_query_var( 'emifree_homepage_lang' );
-	if ( 'de' === $lang || 'en' === $lang ) {
+	if ( 'de' === $lang || 'en' === $lang || 'es' === $lang ) {
 		return $lang;
 	}
 	return '';

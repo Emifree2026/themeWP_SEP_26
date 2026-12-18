@@ -154,6 +154,12 @@ function emifree_collect_sitemap_static_urls() {
 			'changefreq' => 'daily',
 			'priority'   => '1.0',
 		),
+		array(
+			'loc'        => home_url( '/es/' ),
+			'lastmod'    => $emifree_now,
+			'changefreq' => 'daily',
+			'priority'   => '1.0',
+		),
 		// --- Knowledge hub + tools ---
 		// Added 2026-08-25 with the air-pressure-loss URL change. The
 		// hub and tool pages are the highest-priority non-homepage

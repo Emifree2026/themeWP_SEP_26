@@ -32,9 +32,41 @@ if ( ! function_exists( 'emifree_footer_links' ) ) :
 		// request URI is the source of truth for which page was rendered,
 		// not the cookie which can be stale), plus the page's own language
 		// meta for the pages whose German slugs carry no /de prefix.
-		$emifree_is_de = ( 'de' === emifree_route_language() );
+		$emifree_lang = emifree_route_language();
 
-		if ( $emifree_is_de ) {
+		if ( 'es' === $emifree_lang ) {
+			// The classic's Spanish footer (inc/footer.php). The Spanish
+			// URL scheme is its own — /es/conocimiento/…, not a prefix on
+			// the English slug.
+			return array(
+				'Empresa'  => array(
+					array( 'name' => 'Blog',     'href' => home_url( '/es/blog/' ) ),
+					array( 'name' => 'Contacto', 'href' => home_url( '/es/#contact' ) ),
+				),
+				'Recursos' => array(
+					array( 'name' => 'Calculadora de dimensionamiento de conductos', 'href' => home_url( '/es/conocimiento/calculadora-conductos/' ) ),
+					array( 'name' => 'Calculadora de pérdida de presión',             'href' => home_url( '/es/conocimiento/calculadora-perdida-presion/' ) ),
+					array( 'name' => 'Sobre nosotros', 'href' => home_url( '/es/conocimiento/sobre-nosotros/' ) ),
+					array( 'name' => 'Descargas',      'href' => home_url( '/es/conocimiento/descargas/' ) ),
+				),
+				'Legal'    => array(
+					array( 'name_en' => 'Imprint',              'name_de' => 'Impressum',              'name_es' => 'Aviso legal',             'href_en' => home_url( '/impressum/' ),          'href_de' => home_url( '/de/impressum/' ),   'href_es' => home_url( '/es/aviso-legal/' ) ),
+					array( 'name_en' => 'Privacy Policy',       'name_de' => 'Datenschutz',            'name_es' => 'Privacidad',              'href_en' => home_url( '/privacy/' ),            'href_de' => home_url( '/de/datenschutz/' ), 'href_es' => home_url( '/es/privacidad/' ) ),
+					array( 'name_en' => 'General Terms (GTC)',  'name_de' => 'AGB',                    'name_es' => 'Términos y condiciones', 'href_en' => home_url( '/terms/' ),              'href_de' => home_url( '/de/agb/' ),        'href_es' => home_url( '/es/terminos/' ) ),
+					array(
+						'name_en' => 'Cookie settings',
+						'name_de' => 'Cookie-Einstellungen',
+						'name_es' => 'Configuración de cookies',
+						'href_en' => '#',
+						'href_de' => '#',
+						'href_es' => '#',
+						'onclick' => "if (window.silktideConsentManager && typeof window.silktideConsentManager.getInstance === 'function') { var inst = window.silktideConsentManager.getInstance(); if (inst && typeof inst.toggleModal === 'function') { inst.toggleModal(true); } } return false;",
+					),
+				),
+			);
+		}
+
+		if ( 'de' === $emifree_lang ) {
 			return array(
 				'Unternehmen' => array(
 					// home_url() preserves the WP install subpath on subpath

@@ -48,9 +48,20 @@ if ( ! function_exists( 'emifree_nav_items' ) ) :
 		// (/produkte/entstaubung/) and the Elementor editor previews a
 		// landing document on its own permalink (/emifree-landing-de/) —
 		// neither of which the path alone can read.
-		$emifree_is_de = ( 'de' === emifree_route_language() );
+		$emifree_lang = emifree_route_language();
 
-		if ( $emifree_is_de ) {
+		if ( 'es' === $emifree_lang ) {
+			// The classic's Spanish nav (inc/nav.php).
+			return array(
+				array( 'label' => 'Productos',     'href' => home_url( '/es/#products' ) ),
+				array( 'label' => 'Aplicaciones', 'href' => home_url( '/es/#applications' ) ),
+				array( 'label' => 'Conocimiento', 'href' => home_url( '/es/#knowledge' ) ),
+				array( 'label' => 'Tecnología',   'href' => home_url( '/es/#technology' ) ),
+				array( 'label' => 'Contacto',     'href' => home_url( '/es/#contact' ) ),
+			);
+		}
+
+		if ( 'de' === $emifree_lang ) {
 			return array(
 				array( 'label' => 'Produkte',    'href' => home_url( '/de/#products' ) ),
 				array( 'label' => 'Anwendungen', 'href' => home_url( '/de/#applications' ) ),

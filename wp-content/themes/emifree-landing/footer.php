@@ -38,6 +38,8 @@ emifree_require_section_data( 'footer' );
 						$emifree_footer_tagline = 'Choose the Right Filtration Technology for Your Process.';
 						if ( 'de' === emifree_get_lang() ) {
 							$emifree_footer_tagline = 'Wählen Sie die Filtrationstechnologie, die zu Ihrem Prozess passt.';
+						} elseif ( 'es' === emifree_get_lang() ) {
+							$emifree_footer_tagline = 'Elija la tecnología de filtración adecuada para su proceso.';
 						}
 						echo esc_html( $emifree_footer_tagline );
 						?>
@@ -92,16 +94,23 @@ emifree_require_section_data( 'footer' );
 												$site_lang = strtolower( substr( get_bloginfo( 'language' ), 0, 2 ) );
 											}
 										}
-										if ( 'de' !== $site_lang && 'en' !== $site_lang ) {
+										if ( 'de' !== $site_lang && 'en' !== $site_lang && 'es' !== $site_lang ) {
 											$site_lang = 'en';
 										}
-										$initial_href = ( 'de' === $site_lang ) ? $emifree_link['href_de'] : $emifree_link['href_en'];
+										$initial_href = $emifree_link['href_en'];
+										if ( 'de' === $site_lang && isset( $emifree_link['href_de'] ) ) {
+											$initial_href = $emifree_link['href_de'];
+										} elseif ( 'es' === $site_lang && isset( $emifree_link['href_es'] ) ) {
+											$initial_href = $emifree_link['href_es'];
+										}
 										?>
 										<?php
 											// Decide which label to render server-side. Prefer cookie, then site language.
 											$link_label = '';
 											if ( 'de' === $site_lang && ! empty( $emifree_link['name_de'] ) ) {
 												$link_label = $emifree_link['name_de'];
+											} elseif ( 'es' === $site_lang && ! empty( $emifree_link['name_es'] ) ) {
+												$link_label = $emifree_link['name_es'];
 											} elseif ( ! empty( $emifree_link['name_en'] ) ) {
 												$link_label = $emifree_link['name_en'];
 											} elseif ( ! empty( $emifree_link['name'] ) ) {
@@ -113,6 +122,9 @@ emifree_require_section_data( 'footer' );
 										class="text-zinc-400 hover:text-white transition-colors duration-200 emifree-legal-link"
 										data-href-en="<?php echo esc_attr( $emifree_link['href_en'] ); ?>"
 										data-href-de="<?php echo esc_attr( $emifree_link['href_de'] ); ?>"
+										<?php if ( isset( $emifree_link['href_es'] ) ) : ?>
+										data-href-es="<?php echo esc_attr( $emifree_link['href_es'] ); ?>"
+										<?php endif; ?>
 										<?php if ( ! empty( $emifree_link['onclick'] ) ) : ?>
 										onclick="<?php echo esc_attr( $emifree_link['onclick'] ); ?>"
 										<?php endif; ?>

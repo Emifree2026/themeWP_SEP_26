@@ -336,24 +336,43 @@
 				const emifreeCurSite   = emifreeStripSubpath( window.location.pathname );
 				const emifreeIsHome    = '/' === emifreeCurSite
 					|| '/en' === emifreeCurSite
-					|| '/en/' === emifreeCurSite;
+					|| '/en/' === emifreeCurSite
+					|| '/es' === emifreeCurSite
+					|| '/es/' === emifreeCurSite;
+
+				// The three trees' hub stems. The knowledge hub and the
+				// products hub each have their own slug per language, and
+				// the sub-page slugs differ too — so a remap needs both
+				// the stem and the slug, and both are per language.
+				const emifreeKnowledgeHubs = {
+					en: '/en/knowledge',
+					de: '/de/wissen',
+					es: '/es/conocimiento',
+				};
+				const emifreeProductHubs = {
+					en: '/en/products',
+					de: '/de/produkte',
+					es: '/es/productos',
+				};
 				// Knowledge-subsection slug remap — must run BEFORE the
 				// generic Knowledge-hub tail-preserving remap below,
 				// because a few sub-page slugs differ across languages:
 				//
-				//   Insights   → de=insights,  en=insights                 (shared)
-				//   About      → de=ueber-uns, en=about                    (ASCII alias)
-				//   Downloads  → de=downloads, en=downloads                (shared)
-				//   Tools      → de=tools,     en=tools                    (shared)
+				//   Insights   → de=insights,  en=insights, es=perspectivas
+				//   About      → de=ueber-uns, en=about,    es=sobre-nosotros
+				//   Downloads  → de=downloads, en=downloads, es=descargas
+				//   Tools      → de=tools,     en=tools,    es=calculadoras
 				//   HEPA filter → de=hepa-filter-cnc-industrielle-werkstaetten,
-				//                 en=hepa-filters-cnc-industrial-workshops (full slug
-				//                 swap, both ASCII-safe, no shared stem)
+				//                 en=hepa-filters-cnc-industrial-workshops,
+				//                 es=filtros-hepa-cnc-talleres-industriales
 				//
 				// The DE "ueber-uns" alias was chosen (instead of
 				// "uber-uns") for ASCII safety in analytics share
 				// strings and PDF filenames; the EN slug stays plain
 				// "about" because there's no encoding benefit on the EN
-				// side. Without this remap the generic hub remap would
+				// side. The Spanish slugs are the classic's own
+				// (/es/conocimiento/… — see inc/sitemap.php there).
+				// Without this remap the generic hub remap would
 				// land toggling users on /en/knowledge/ueber-uns/ or
 				// /de/wissen/about/, neither of which exists (both fall
 				// through to the homepage, which the user perceives as
@@ -364,29 +383,48 @@
 				// source already includes the friendly plural
 				// "filters / industrial / workshops" and the DE side
 				// is the equivalent "filter / industrielle /
-				// werkstaetten". Listed bidirectionally so the table
-				// can be consulted regardless of which language the
-				// user is toggling FROM.
+				// werkstaetten".
 				//
-				// Map is bidirectional: the same table is consulted
-				// regardless of which language is being toggled TO; we
-				// look up the current slug, get the opposite-lang
-				// counterpart, and let the surrounding hub-stem remap
-				// below place it under the right language's hub.
+				// The tables are per TARGET language: the key is the
+				// slug as it stands in the tree the user is leaving,
+				// the value is that page's slug in the tree they are
+				// going to. A slug the target language shares with the
+				// current one maps to itself.
 				const emifreeKnowledgeSlugMap = {
-					// DE → EN equivalents
-					'insights':  'insights',
-					'ueber-uns': 'about',
-					'downloads': 'downloads',
-					'tools':     'tools',
-					'hepa-filter-cnc-industrielle-werkstaetten': 'hepa-filters-cnc-industrial-workshops',
-					// EN → DE equivalents
-					'about':     'ueber-uns',
-					'hepa-filters-cnc-industrial-workshops':     'hepa-filter-cnc-industrielle-werkstaetten',
+					en: {
+						'insights': 'insights', 'perspectivas': 'insights',
+						'ueber-uns': 'about', 'sobre-nosotros': 'about',
+						'downloads': 'downloads', 'descargas': 'downloads',
+						'tools': 'tools', 'calculadoras': 'tools',
+						'hepa-filter-cnc-industrielle-werkstaetten': 'hepa-filters-cnc-industrial-workshops',
+						'filtros-hepa-cnc-talleres-industriales': 'hepa-filters-cnc-industrial-workshops',
+					},
+					de: {
+						'insights': 'insights', 'perspectivas': 'insights',
+						'about': 'ueber-uns', 'sobre-nosotros': 'ueber-uns',
+						'downloads': 'downloads', 'descargas': 'downloads',
+						'tools': 'tools', 'calculadoras': 'tools',
+						'hepa-filters-cnc-industrial-workshops': 'hepa-filter-cnc-industrielle-werkstaetten',
+						'filtros-hepa-cnc-talleres-industriales': 'hepa-filter-cnc-industrielle-werkstaetten',
+					},
+					es: {
+						'insights': 'perspectivas',
+						'about': 'sobre-nosotros', 'ueber-uns': 'sobre-nosotros',
+						'downloads': 'descargas',
+						'tools': 'calculadoras',
+						'hepa-filters-cnc-industrial-workshops': 'filtros-hepa-cnc-talleres-industriales',
+						'hepa-filter-cnc-industrielle-werkstaetten': 'filtros-hepa-cnc-talleres-industriales',
+						'ductulator': 'calculadora-conductos',
+						'air-pressure-loss-calculator': 'calculadora-perdida-presion',
+					},
 				};
-				function emifreeMapKnowledgeSlug( slug ) {
-					return Object.prototype.hasOwnProperty.call( emifreeKnowledgeSlugMap, slug )
-						? emifreeKnowledgeSlugMap[ slug ]
+				function emifreeMapKnowledgeSlug( slug, targetLang ) {
+					const emifreeTable = emifreeKnowledgeSlugMap[ targetLang ];
+					if ( ! emifreeTable ) {
+						return slug;
+					}
+					return Object.prototype.hasOwnProperty.call( emifreeTable, slug )
+						? emifreeTable[ slug ]
 						: slug;
 				}
 				function emifreeMatchHubSlug( site, hubStem ) {
@@ -413,26 +451,23 @@
 					return slug;
 				}
 				// Knowledge-hub remap — must run before the generic /de/* branch
-				// below because the DE and EN hub stems differ.
-				if ( emifreeCurSite.startsWith( '/de/wissen' ) ) {
-					const emifreeSlug = emifreeMatchHubSlug( emifreeCurSite, '/de/wissen' );
+				// below because the DE, EN and ES hub stems differ. The
+				// current tree's stem and the target's stem both come from
+				// the tables, so any pair of languages remaps.
+				const emifreeKnowledgeTarget = emifreeKnowledgeHubs[ emifreeLangLower ] || emifreeKnowledgeHubs.en;
+				for ( const emifreeStem of Object.values( emifreeKnowledgeHubs ) ) {
+					if ( ! emifreeCurSite.startsWith( emifreeStem ) ) {
+						continue;
+					}
+					const emifreeSlug = emifreeMatchHubSlug( emifreeCurSite, emifreeStem );
 					if ( null === emifreeSlug ) {
-						// Unknown nested path under /de/wissen — fall
+						// Unknown nested path under the hub — fall
 						// through to the generic remap rather than
 						// dropping the user on the homepage.
-					} else {
-						const emifreeMapped = emifreeMapKnowledgeSlug( emifreeSlug );
-						return emifreeApplySubpath( '/en/knowledge' + ( emifreeMapped ? '/' + emifreeMapped : '' ) + '/' );
+						continue;
 					}
-				}
-				if ( emifreeCurSite.startsWith( '/en/knowledge' ) ) {
-					const emifreeSlug = emifreeMatchHubSlug( emifreeCurSite, '/en/knowledge' );
-					if ( null === emifreeSlug ) {
-						// Unknown nested path under /en/knowledge.
-					} else {
-						const emifreeMapped = emifreeMapKnowledgeSlug( emifreeSlug );
-						return emifreeApplySubpath( '/de/wissen' + ( emifreeMapped ? '/' + emifreeMapped : '' ) + '/' );
-					}
+					const emifreeMapped = emifreeMapKnowledgeSlug( emifreeSlug, emifreeLangLower );
+					return emifreeApplySubpath( emifreeKnowledgeTarget + ( emifreeMapped ? '/' + emifreeMapped : '' ) + '/' );
 				}
 				// Calculator tool remap — distinct standalone slugs (no
 				// shared stem), so the generic /de/* branch below would
@@ -440,12 +475,23 @@
 				// /de/luftdruckverlust-rechner/. Handle exact matches only;
 				// hub-scoped /en/knowledge/air-pressure-loss-calculator/ is
 				// out of scope (no DE hub counterpart currently ships).
+				//
+				// The Spanish tree keeps both calculators INSIDE its
+				// knowledge hub (/es/conocimiento/calculadora-… — the
+				// classic's own scheme), so the Spanish pair is remapped
+				// against the hub's slug table above rather than here.
 				if ( '/air-pressure-loss-calculator' === emifreeCurSite
 					|| '/air-pressure-loss-calculator/' === emifreeCurSite ) {
+					if ( 'es' === emifreeLangLower ) {
+						return emifreeApplySubpath( '/es/conocimiento/calculadora-perdida-presion/' );
+					}
 					return emifreeApplySubpath( '/de/luftdruckverlust-rechner/' );
 				}
 				if ( '/de/luftdruckverlust-rechner' === emifreeCurSite
 					|| '/de/luftdruckverlust-rechner/' === emifreeCurSite ) {
+					if ( 'es' === emifreeLangLower ) {
+						return emifreeApplySubpath( '/es/conocimiento/calculadora-perdida-presion/' );
+					}
 					return emifreeApplySubpath( '/air-pressure-loss-calculator/' );
 				}
 				// Products hub remap — the per-product landing pages
@@ -467,39 +513,82 @@
 				// cards on the home page still link to bare
 				// /products/{slug}/ URLs that 404).
 				const emifreeProductSlugMap = {
-					// DE → EN
-					'mechanische-filtration':    'mechanical',
-					'elektrostatische-filtration': 'electrostatic',
-					'entstaubung':               'dust',
-					// EN → DE
-					'mechanical':    'mechanische-filtration',
-					'electrostatic': 'elektrostatische-filtration',
-					'dust':          'entstaubung',
+					en: {
+						'mechanische-filtration': 'mechanical',
+						'elektrostatische-filtration': 'electrostatic',
+						'entstaubung': 'dust',
+						'filtracion-mecanica': 'mechanical',
+						'filtracion-electrostatica': 'electrostatic',
+						'filtracion-polvos': 'dust',
+					},
+					de: {
+						'mechanical': 'mechanische-filtration',
+						'electrostatic': 'elektrostatische-filtration',
+						'dust': 'entstaubung',
+						'filtracion-mecanica': 'mechanische-filtration',
+						'filtracion-electrostatica': 'elektrostatische-filtration',
+						'filtracion-polvos': 'entstaubung',
+					},
+					es: {
+						'mechanical': 'filtracion-mecanica',
+						'electrostatic': 'filtracion-electrostatica',
+						'dust': 'filtracion-polvos',
+						'mechanische-filtration': 'filtracion-mecanica',
+						'elektrostatische-filtration': 'filtracion-electrostatica',
+						'entstaubung': 'filtracion-polvos',
+					},
 				};
-				function emifreeMapProductSlug( slug ) {
-					return Object.prototype.hasOwnProperty.call( emifreeProductSlugMap, slug )
-						? emifreeProductSlugMap[ slug ]
+				function emifreeMapProductSlug( slug, targetLang ) {
+					const emifreeTable = emifreeProductSlugMap[ targetLang ];
+					if ( ! emifreeTable ) {
+						return slug;
+					}
+					return Object.prototype.hasOwnProperty.call( emifreeTable, slug )
+						? emifreeTable[ slug ]
 						: slug;
 				}
-				if ( emifreeCurSite.startsWith( '/en/products' ) ) {
-					const emifreeSlug = emifreeMatchHubSlug( emifreeCurSite, '/en/products' );
-					if ( null !== emifreeSlug ) {
-						const emifreeMapped = emifreeMapProductSlug( emifreeSlug );
-						return emifreeApplySubpath( '/de/produkte' + ( emifreeMapped ? '/' + emifreeMapped : '' ) + '/' );
+				const emifreeProductTarget = emifreeProductHubs[ emifreeLangLower ] || emifreeProductHubs.en;
+				for ( const emifreeStem of Object.values( emifreeProductHubs ) ) {
+					if ( ! emifreeCurSite.startsWith( emifreeStem ) ) {
+						continue;
 					}
+					const emifreeSlug = emifreeMatchHubSlug( emifreeCurSite, emifreeStem );
+					if ( null === emifreeSlug ) {
+						continue;
+					}
+					const emifreeMapped = emifreeMapProductSlug( emifreeSlug, emifreeLangLower );
+					return emifreeApplySubpath( emifreeProductTarget + ( emifreeMapped ? '/' + emifreeMapped : '' ) + '/' );
 				}
-				if ( emifreeCurSite.startsWith( '/de/produkte' ) ) {
-					const emifreeSlug = emifreeMatchHubSlug( emifreeCurSite, '/de/produkte' );
-					if ( null !== emifreeSlug ) {
-						const emifreeMapped = emifreeMapProductSlug( emifreeSlug );
-						return emifreeApplySubpath( '/en/products' + ( emifreeMapped ? '/' + emifreeMapped : '' ) + '/' );
+				// The path with the current language's prefix removed, so it
+				// can be mounted under the target language's tree. Only the
+				// prefix that is actually there is removed: the EN tree
+				// keeps its legal pages at the root (/impressum/), so a
+				// path that carries no prefix stays as it is.
+				function emifreeRelativePath( site ) {
+					for ( const emifreeLang of [ 'de', 'en', 'es' ] ) {
+						if ( site === '/' + emifreeLang || site === '/' + emifreeLang + '/' ) {
+							return '/';
+						}
+						if ( site.startsWith( '/' + emifreeLang + '/' ) ) {
+							return site.substring( emifreeLang.length + 1 );
+						}
 					}
+					return site;
 				}
 				if ( 'de' === emifreeLangLower ) {
 					if ( emifreeCurSite.startsWith( '/de' ) ) {
 						return emifreeApplySubpath( emifreeCurSite );
 					}
 					return emifreeApplySubpath( '/de' + ( emifreeIsHome ? '/' : emifreeCurSite ) );
+				}
+				if ( 'es' === emifreeLangLower ) {
+					if ( emifreeCurSite.startsWith( '/es' ) ) {
+						return emifreeApplySubpath( emifreeCurSite );
+					}
+					// The Spanish tree prefixes its routes, as the classic
+					// does (/es/productos/…, /es/conocimiento/…), so the
+					// current path is mounted under /es.
+					return emifreeApplySubpath( '/es' + emifreeRelativePath( emifreeCurSite ) );
 				}
 				if ( 'en' === emifreeLangLower ) {
 					if ( emifreeCurSite.startsWith( '/de' ) ) {
@@ -516,6 +605,15 @@
 						// (e.g. /de/datenschutz/, /de/agb/) will hit a 404
 						// until /en/{slug}/ siblings ship.
 						return emifreeApplySubpath( emifreeCurSite.replace( /^\/de/, '' ) );
+					}
+					if ( emifreeCurSite.startsWith( '/es' ) ) {
+						// The Spanish tree is prefixed throughout, so the
+						// English counterpart of /es/… is the same path
+						// without the /es prefix.
+						if ( '/es' === emifreeCurSite || '/es/' === emifreeCurSite ) {
+							return emifreeApplySubpath( '/en/' );
+						}
+						return emifreeApplySubpath( emifreeCurSite.replace( /^\/es/, '' ) );
 					}
 					if ( emifreeIsHome ) {
 						return emifreeApplySubpath( '/en/' );
@@ -550,15 +648,19 @@
 				if ( ! code ) {
 					return;
 				}
+				const emifreeLang = String( code ).toLowerCase();
 				const emifreeTarget = document.querySelectorAll( '.emifree-legal-link' );
 				emifreeTarget.forEach( ( el ) => {
 					const hrefEn = el.dataset.hrefEn;
 					const hrefDe = el.dataset.hrefDe;
+					const hrefEs = el.dataset.hrefEs;
 					if ( ! hrefEn || ! hrefDe ) {
 						return;
 					}
-					if ( String( code ).toLowerCase() === 'de' ) {
+					if ( 'de' === emifreeLang ) {
 						el.setAttribute( 'href', hrefDe );
+					} else if ( 'es' === emifreeLang && hrefEs ) {
+						el.setAttribute( 'href', hrefEs );
 					} else {
 						el.setAttribute( 'href', hrefEn );
 					}
