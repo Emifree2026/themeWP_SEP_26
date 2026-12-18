@@ -101,6 +101,19 @@ $emifree_hero = emifree_hero_data();
 		     50%; bottom (logos) goes a bit darker for legibility. -->
 		<div class="absolute inset-0 z-20 bg-gradient-to-b from-black/55 via-black/50 to-black/70"></div>
 		<div class="absolute inset-0 z-20 bg-gradient-to-br from-emerald-500/5 to-transparent"></div>
+
+		<?php /* AI disclosure badge (EU AI Act Art. 50).
+		       Both hero videos are AI-generated; the registry in
+		       inc/ai-disclosure.php decides that, so swapping in a
+		       filmed hero drops the badge without touching this
+		       template. Its z-index (25) puts it above the gradient
+		       scrim (z-20) but below the foreground content (z-30). */ ?>
+		<?php
+		echo emifree_ai_disclosure_badge( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped, badge markup is built from escaped parts.
+			get_template_directory_uri() . '/assets/videos/Video Project hero.mp4',
+			array( 'modifier' => 'hero' )
+		);
+		?>
 	</div>
 
 	<!-- Main content. pt-16 (64px) clears the fixed header at the top

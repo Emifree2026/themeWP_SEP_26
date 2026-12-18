@@ -231,6 +231,13 @@ require_once get_template_directory() . '/inc/elementor-product-docs.php';
 // working; see inc/atomic-form.php for the full rationale.
 require_once get_template_directory() . '/inc/atomic-form.php';
 
+// AI content disclosure (EU AI Act Art. 50): the registry of AI-generated
+// assets, the badge, and the machine-readable marker. The classic prints
+// the badge from its own template parts; here the media is an Elementor
+// widget, so the badge is injected into the rendered document. See
+// inc/ai-disclosure.php for the full rationale.
+require_once get_template_directory() . '/inc/ai-disclosure.php';
+
 /**
  * Home subpath, the directory under which WordPress is installed
  * on this site, derived from home_url(). '' for a root install
@@ -400,6 +407,23 @@ function emifree_enqueue_assets() {
 			echo '<link rel="stylesheet" href="' . esc_url( $emifree_css_url ) . '?ver=' . esc_attr( $emifree_css_ver ) . '" fetchpriority="high">' . "\n";
 		},
 		3
+	);
+
+	// AI disclosure badge (EU AI Act Art. 50).
+	//
+	// A standalone file rather than a block in tailwind.src.css: this is
+	// the compliance surface for Art. 50. Keeping it out of the Tailwind
+	// build means (a) it survives a `npm run build` untouched, (b) it can
+	// be reviewed as one self-contained artifact, and (c) it ships
+	// without requiring a Node toolchain on the deploy machine.
+	//
+	// main.css is printed at wp_head priority 3 and this one is enqueued
+	// (wp_head priority 8), so the badge rules win on equal specificity.
+	wp_enqueue_style(
+		'emifree-ai-disclosure',
+		get_template_directory_uri() . '/assets/css/ai-disclosure.css',
+		array(),
+		defined( 'EMIFREE_PUBLIC_ASSET_VER' ) ? EMIFREE_PUBLIC_ASSET_VER : '1'
 	);
 
 	// Global header script, loaded on every page because the
