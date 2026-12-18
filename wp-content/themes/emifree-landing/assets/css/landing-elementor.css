@@ -73,3 +73,65 @@
         animation: none;
     }
 }
+
+/* ----- In-page anchors ---- */
+
+/*
+ * The classic puts `scroll-mt-20` on each landing section. The header is
+ * fixed and 64px tall, so without the offset an in-page anchor lands the
+ * section's heading UNDER it — the nav item appears to do nothing.
+ *
+ * The smooth-scroll handler in header.js only takes over for a
+ * SITE-RELATIVE href; the nav's hrefs are absolute (home_url()), so the
+ * browser's own anchor scroll is what runs — and that one honours
+ * scroll-margin.
+ */
+#products,
+#applications,
+#technology,
+#knowledge,
+#contact {
+    scroll-margin-top: 80px;
+}
+
+/* ----- The contact section has to fit on ONE screen ----- */
+
+/*
+ * The classic's contact section is about 836px tall against a 900px
+ * viewport — it fits. This one was 1241px, so a visitor had to scroll to
+ * finish reading the form.
+ *
+ * The section's own padding is 96px here against the classic's 48px, the
+ * atomic form's field blocks carry 10px of padding each, the inputs are
+ * 56px tall and the textarea five rows. The form's own classes are stable
+ * (e-form-base, e-form-input-base, e-form-textarea-base), so they can be
+ * sized from here — the ID selector outranks the hashed atomic class.
+ */
+#contact {
+    padding-top: 32px;
+    padding-bottom: 40px;
+}
+
+#contact .e-flexbox-base {
+    padding: 0;
+}
+
+#contact .e-form-base {
+    padding: 16px;
+    gap: 8px;
+}
+
+#contact .e-form-input-base {
+    height: 48px;
+    padding: 12px 16px;
+}
+
+#contact .e-form-textarea-base {
+    height: 80px;
+    padding: 12px 16px;
+}
+
+#contact .e-form-submit-button-base {
+    padding-top: 12px;
+    padding-bottom: 12px;
+}

@@ -71,6 +71,33 @@
 		} );
 	};
 	window.addEventListener( 'scroll', emifreeOnScroll, { passive: true } );
+
+	// ---- The logo always leads to the hero ----
+	// The logo's href is the home route, so a click from anywhere else
+	// navigates there. From the home route ITSELF the URL does not
+	// change, and the browser would leave the visitor exactly where they
+	// were — the logo appears to do nothing. Scroll to the top instead,
+	// which is the hero.
+	const emifreeLogo = document.getElementById( 'emifree-header-logo' );
+	if ( emifreeLogo ) {
+		emifreeLogo.addEventListener( 'click', ( event ) => {
+			const emifreeLink = event.target.closest( 'a' );
+			if ( ! emifreeLink ) {
+				return;
+			}
+			let emifreeUrl;
+			try {
+				emifreeUrl = new URL( emifreeLink.href, window.location.href );
+			} catch ( e ) {
+				return;
+			}
+			if ( emifreeUrl.pathname !== window.location.pathname || emifreeUrl.hash ) {
+				return;
+			}
+			event.preventDefault();
+			window.scrollTo( { top: 0, behavior: 'smooth' } );
+		} );
+	}
 	// Don't run synchronously — the initial markup already emits the
 	// unscrolled state (`bg-white`), so a sync emifreeOnScroll() at
 	// scrollY=0 is a no-op classList-wise but still burns a synchronous

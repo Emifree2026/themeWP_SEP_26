@@ -35,7 +35,7 @@ require_once get_template_directory() . '/inc/nav.php';
 			     explicit German homepage (/de/) so German users stay
 			     on German, pointing to / would 301 to /de/ on every
 			     logo click (one extra round-trip + cookie-clear risk). -->
-			<div class="flex-shrink-0 flex items-center gap-3">
+			<div id="emifree-header-logo" class="flex-shrink-0 flex items-center gap-3">
 				<a href="<?php echo esc_url( home_url( '/de/' ) ); ?>" aria-label="Emifree, zurück zur Startseite">
 					<img
 						src="<?php echo esc_url( get_template_directory_uri() . '/assets/logo.png' ); ?>"

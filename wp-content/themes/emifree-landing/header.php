@@ -58,7 +58,7 @@ if ( 'de' === emifree_get_lang() && file_exists( $emifree_header_de ) ) {
 			     baseline React Header's setup. The logo points to the
 			     explicit English homepage (/en/) so English users don't
 			     trigger the / → /de/ 301 redirect on every logo click. -->
-			<div class="flex-shrink-0 flex items-center gap-3">
+			<div id="emifree-header-logo" class="flex-shrink-0 flex items-center gap-3">
 				<a href="<?php echo esc_url( home_url( '/en/' ) ); ?>" aria-label="Emifree, back to home">
 					<img
 						src="<?php echo esc_url( get_template_directory_uri() . '/assets/logo.png' ); ?>"
