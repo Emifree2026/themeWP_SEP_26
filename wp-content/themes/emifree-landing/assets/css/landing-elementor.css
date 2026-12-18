@@ -94,6 +94,110 @@
     scroll-margin-top: 80px;
 }
 
+/* ----- The knowledge chips ----- */
+
+/*
+ * The classic's chip turns blue with a white label on hover:
+ *
+ *   #knowledge .emifree-knowledge-chip:hover {
+ *       background: #1d4ed8;
+ *       color: #ffffff;
+ *       border-color: #1d4ed8;
+ *       box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+ *   }
+ *
+ * The clone's chip carries the same hover block on the ANCHOR, and the
+ * anchor's colour does reach the icon (the SVG strokes with
+ * currentColor), so the glyph turns white. It does NOT reach the LABEL:
+ * the label is a separate `e-paragraph` widget, and the atomic
+ * `e-paragraph-base` class gives it a colour of its own, so it stayed
+ * grey on a blue chip.
+ *
+ * `color: inherit` hands the label the anchor's colour, which is the
+ * classic's: slate-700 at rest, white on hover.
+ *
+ * The selector is the chip's own shape — an anchor whose FIRST child is
+ * the glyph. The featured article is an anchor too, but its children are
+ * the media and the body, so it cannot match.
+ */
+#knowledge a:has(> .e-svg-base) p {
+    color: inherit;
+}
+
+/* ----- The contact cards carry the classic's icon tile ----- */
+
+/*
+ * The classic's contact card is a ROW:
+ *
+ *   <div class="bg-white rounded-2xl p-6 shadow-lg flex items-start gap-4">
+ *     <div class="w-12 h-12 rounded-xl flex items-center justify-center
+ *                 flex-shrink-0"
+ *          style="background: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
+ *                 box-shadow: 0 8px 20px rgba(37, 99, 235, 0.2);">
+ *       <svg class="w-6 h-6 text-white">…</svg>
+ *     </div>
+ *     <div><h4>…</h4><a>…</a><p>…</p></div>
+ *   </div>
+ *
+ * The clone's cards were built by a one-off script and carry the title, the
+ * value and the description — but no tile, so the section lost the icons.
+ *
+ * The tile is drawn here, with the pseudo-element, because the document
+ * cannot be written yet: pipeline/src/contact-section.mjs builds the cards
+ * the classic's way (tile + column, with the lucide glyphs from the Media
+ * Library) and the payload is ready, but the write to the live documents
+ * needs the owner's go-ahead.
+ *
+ * WHEN THE DOCUMENTS ARE WRITTEN, DELETE THIS BLOCK — otherwise the card
+ * would carry two tiles.
+ *
+ * The cards are told apart by what they hold, not by their order: the
+ * e-mail card links to a mailto:, the phone card to a tel:, and the
+ * address card holds neither. The form card is excluded by its form.
+ */
+#contact .e-div-block-base:not(:has(.e-form-base)) {
+    position: relative;
+    /* 24px of padding + the 48px tile + the classic's 16px gap. */
+    padding-left: 88px;
+}
+
+#contact .e-div-block-base:not(:has(.e-form-base))::before {
+    content: '';
+    position: absolute;
+    left: 24px;
+    top: 24px;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background-color: #2563EB;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 24px 24px, auto;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.2);
+    pointer-events: none;
+    /* The glyph sits on the classic's gradient tile. */
+    background-image:
+        linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
+}
+
+#contact .e-div-block-base:has(a[href^="mailto:"])::before {
+    background-image:
+        url('../icons/contact-mail.svg'),
+        linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
+}
+
+#contact .e-div-block-base:has(a[href^="tel:"])::before {
+    background-image:
+        url('../icons/contact-phone.svg'),
+        linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
+}
+
+#contact .e-div-block-base:not(:has(a)):not(:has(.e-form-base))::before {
+    background-image:
+        url('../icons/contact-map-pin.svg'),
+        linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
+}
+
 /* ----- The contact section has to fit on ONE screen ----- */
 
 /*
