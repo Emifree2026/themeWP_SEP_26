@@ -40,17 +40,15 @@ if ( ! function_exists( 'emifree_nav_items' ) ) :
 	function emifree_nav_items() {
 		// Path-based detection, emifree_get_lang() reads a cookie which
 		// can be stale or absent; the request URI is the actual ground
-		// truth for which page is being rendered. Strip the home subpath
-		// first so '/wordpress/de/impressum/' becomes '/de/impressum/'
-		// before the prefix check, mirrors the normalization in
-		// emifree_get_lang() and inc/footer.php.
-		$emifree_uri  = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '';
-		$emifree_uri  = (string) parse_url( $emifree_uri, PHP_URL_PATH );
-		$emifree_home = function_exists( 'emifree_home_subpath' ) ? emifree_home_subpath() : '';
-		if ( '' !== $emifree_home && 0 === strpos( $emifree_uri, $emifree_home ) ) {
-			$emifree_uri = substr( $emifree_uri, strlen( $emifree_home ) );
-		}
-		$emifree_is_de = ( 0 === strpos( $emifree_uri, '/de' ) );
+		// truth for which page is being rendered.
+		//
+		// emifree_route_language() is the path check plus the page's own
+		// `emifree_language` meta. The meta matters because this line's
+		// German pages carry German slugs WITHOUT the /de prefix
+		// (/produkte/entstaubung/) and the Elementor editor previews a
+		// landing document on its own permalink (/emifree-landing-de/) —
+		// neither of which the path alone can read.
+		$emifree_is_de = ( 'de' === emifree_route_language() );
 
 		if ( $emifree_is_de ) {
 			return array(

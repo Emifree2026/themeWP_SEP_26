@@ -29,7 +29,18 @@ emifree_require_section_data( 'footer' );
 						Emifree
 					</h2>
 					<p class="text-zinc-400 mb-6 leading-relaxed">
-						Choose the Right Filtration Technology for Your Process.
+						<?php
+						// The tagline follows the page language, as in the
+						// classic theme. The footer markup is shared by the
+						// language trees, so the wording has to be chosen
+						// here — emifree_get_lang() reads the route first, so
+						// /de/ gets the German wording.
+						$emifree_footer_tagline = 'Choose the Right Filtration Technology for Your Process.';
+						if ( 'de' === emifree_get_lang() ) {
+							$emifree_footer_tagline = 'Wählen Sie die Filtrationstechnologie, die zu Ihrem Prozess passt.';
+						}
+						echo esc_html( $emifree_footer_tagline );
+						?>
 					</p>
 
 					<!-- Social Links -->
@@ -68,14 +79,21 @@ emifree_require_section_data( 'footer' );
 										// source of truth (matches a user landing on /de/
 										// after the / → /de/ 301 redirect); the cookie is
 										// the fallback for routes without a /de/ prefix.
-										$site_lang  = 'en';
-										$emifree_uri = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '';
-										if ( 0 === strpos( $emifree_uri, '/de' ) ) {
-											$site_lang = 'de';
-										} elseif ( isset( $_COOKIE['emifree_lang'] ) ) {
-											$site_lang = strtolower( sanitize_text_field( wp_unslash( $_COOKIE['emifree_lang'] ) ) );
-										} else {
-											$site_lang = strtolower( substr( get_bloginfo( 'language' ), 0, 2 ) );
+										//
+										// emifree_route_language() also reads the page's own
+										// `emifree_language` meta, which is what this line's
+										// German pages need — their slugs carry no /de
+										// prefix.
+										$site_lang = emifree_route_language();
+										if ( '' === $site_lang ) {
+											if ( isset( $_COOKIE['emifree_lang'] ) ) {
+												$site_lang = strtolower( sanitize_text_field( wp_unslash( $_COOKIE['emifree_lang'] ) ) );
+											} else {
+												$site_lang = strtolower( substr( get_bloginfo( 'language' ), 0, 2 ) );
+											}
+										}
+										if ( 'de' !== $site_lang && 'en' !== $site_lang ) {
+											$site_lang = 'en';
 										}
 										$initial_href = ( 'de' === $site_lang ) ? $emifree_link['href_de'] : $emifree_link['href_en'];
 										?>

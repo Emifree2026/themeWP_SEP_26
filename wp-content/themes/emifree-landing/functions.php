@@ -276,15 +276,68 @@ function emifree_home_subpath() {
  * subpath install matches as well as '/de/impressum/' on a root
  * install.
  */
-function emifree_get_lang() {
+/**
+ * The language of the page being rendered, from the ROUTE or the page's
+ * own meta — never from the cookie.
+ *
+ * The PATH is the source of truth where it says something: a German route is
+ * /de/… . The prefix is matched on the segment boundary, so '/de' before
+ * '/en' cannot be ambiguous and a bare '/deutsch' is not German.
+ *
+ * But this line's German PAGES carry German slugs WITHOUT the /de prefix
+ * (/produkte/entstaubung/), and the Elementor editor previews a landing
+ * document on the document's OWN permalink (/emifree-landing-de/) — neither
+ * of which the path can read. The page's own `emifree_language` meta can,
+ * and it is the authority for its own page.
+ *
+ * Returns '' when neither says anything — the caller decides then.
+ *
+ * @return string 'en', 'de' or ''.
+ */
+function emifree_route_language() {
 	$emifree_uri  = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '';
 	$emifree_uri  = (string) parse_url( $emifree_uri, PHP_URL_PATH );
 	$emifree_home = emifree_home_subpath();
 	if ( '' !== $emifree_home && 0 === strpos( $emifree_uri, $emifree_home ) ) {
 		$emifree_uri = substr( $emifree_uri, strlen( $emifree_home ) );
 	}
-	if ( 0 === strpos( $emifree_uri, '/de' ) ) {
+	if ( '/de' === $emifree_uri || 0 === strpos( $emifree_uri, '/de/' ) ) {
 		return 'de';
+	}
+	if ( '/en' === $emifree_uri || 0 === strpos( $emifree_uri, '/en/' ) ) {
+		return 'en';
+	}
+	if ( function_exists( 'emifree_get_post_language' ) ) {
+		$emifree_post_id = get_queried_object_id();
+		if ( $emifree_post_id ) {
+			$emifree_page_lang = emifree_get_post_language( $emifree_post_id );
+			if ( 'de' === $emifree_page_lang || 'en' === $emifree_page_lang ) {
+				return $emifree_page_lang;
+			}
+		}
+	}
+	return '';
+}
+
+/**
+ * Get the active site language code ('en' or 'de') for the Header
+ * dispatcher. Path is the source of truth for a request to /de/...
+ * always resolves to 'de', even on a first visit with no cookie
+ * (e.g. after the / → /de/ 301 redirect lands a fresh user on /de/).
+ * The emifree_lang cookie is the fallback for routes that don't
+ * carry the language prefix (/impressum/, /blog/, etc.); default
+ * is 'en'. Mirrors the path-then-cookie pattern in inc/nav.php
+ * and inc/footer.php.
+ *
+ * Subpath-aware: the /de prefix check is run against the URI with
+ * the home subpath stripped, so '/wordpress/de/impressum/' on a
+ * subpath install matches as well as '/de/impressum/' on a root
+ * install.
+ */
+function emifree_get_lang() {
+	$emifree_lang = emifree_route_language();
+	if ( '' !== $emifree_lang ) {
+		return $emifree_lang;
 	}
 	if ( ! isset( $_COOKIE['emifree_lang'] ) ) {
 		return 'en';

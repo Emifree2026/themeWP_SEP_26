@@ -30,9 +30,9 @@ if ( ! function_exists( 'emifree_footer_links' ) ) :
 	function emifree_footer_links() {
 		// Path-based detection (same reasoning as inc/nav.php, the
 		// request URI is the source of truth for which page was rendered,
-		// not the cookie which can be stale).
-		$emifree_uri = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '';
-		$emifree_is_de = ( 0 === strpos( $emifree_uri, '/de' ) );
+		// not the cookie which can be stale), plus the page's own language
+		// meta for the pages whose German slugs carry no /de prefix.
+		$emifree_is_de = ( 'de' === emifree_route_language() );
 
 		if ( $emifree_is_de ) {
 			return array(
