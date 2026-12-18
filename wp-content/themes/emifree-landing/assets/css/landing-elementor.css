@@ -166,6 +166,61 @@
     }
 }
 
+/* ----- Every landing section carries the classic's container ----- */
+
+/*
+ * The classic wraps EVERY landing section's content in
+ *
+ *   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+ *
+ * so the content is capped at 1280px, centred, with the side padding inside
+ * that cap. The clone has no such wrapper: the sections' children are
+ * full-bleed, so on a 1920 screen the knowledge card ran off the edge of
+ * the window, the "Featured Articles" heading sat in the leftmost pixel,
+ * and the applications cards spanned the whole screen.
+ *
+ * A wrapper cannot be added without a document write, so each child is
+ * given the container's geometry directly. The width is set with
+ * `width: calc(…)` rather than with a padding because a child can carry its
+ * own background — the knowledge feature card and the technology CTA card
+ * are flush-edged boxes, and a padding would show that background outside
+ * the box.
+ *
+ * The classic's content width at each breakpoint:
+ *
+ *   <640px    100% - 32px   (the classic's px-4)
+ *   640-1023  100% - 48px   (its sm:px-6)
+ *   1024+     100% - 64px   (its lg:px-8), capped at 1216px
+ *             (1280 - 2 x 32, the classic's max-w-7xl less its padding)
+ */
+#applications > *,
+#technology > *,
+#knowledge > *,
+#contact > * {
+    width: calc(100% - 32px);
+    max-width: 1216px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+@media (min-width: 640px) {
+    #applications > *,
+    #technology > *,
+    #knowledge > *,
+    #contact > * {
+        width: calc(100% - 48px);
+    }
+}
+
+@media (min-width: 1024px) {
+    #applications > *,
+    #technology > *,
+    #knowledge > *,
+    #contact > * {
+        width: calc(100% - 64px);
+    }
+}
+
 /*
  * The classic's header is a plain div — no padding — and its lead <p> has no
  * margin of its own: the wrapper's mb-12 is the only gap under the text.
